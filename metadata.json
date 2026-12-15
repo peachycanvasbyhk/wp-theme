@@ -1,0 +1,6 @@
+{
+  "name": "Peachy Canvas by HK | Luxury Handcrafted & Bespoke Canvas Art",
+  "description": "Exquisite handcrafted canvas art, 3D textured impasto, contemporary Islamic calligraphy with 24K gold leaf, and bespoke commissioned paintings by Peachy Canvas by HK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
