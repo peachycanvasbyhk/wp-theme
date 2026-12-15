@@ -21,8 +21,15 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenArtAdvisor,
   onSelectProduct,
 }) => {
-  const [activeHeroIndex, setActiveHeroIndex] = useState(0); // Ayat-ul-Kursi Gold default
-  const activeArtwork = PRODUCTS[activeHeroIndex];
+  const heroShowcaseIds = [
+    { title: 'Ayat-ul-Kursi Gold', id: 'pc-ayatul-kursi-gold' },
+    { title: 'Gilded Magnolia 3D', id: 'pc-gilded-magnolia-gold-frame' },
+    { title: 'Golden Ocean Waves', id: 'pc-golden-ocean-waves' },
+    { title: 'Allahumma Barik', id: 'pc-allahumma-barik-olive-relief' },
+  ];
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const selectedShowcase = heroShowcaseIds[activeHeroIndex] || heroShowcaseIds[0];
+  const activeArtwork = PRODUCTS.find((p) => p.id === selectedShowcase.id) || PRODUCTS[0];
 
   const price = currency === 'PKR' ? activeArtwork.pricePKR : activeArtwork.priceUSD;
 
@@ -100,17 +107,12 @@ export const Hero: React.FC<HeroProps> = ({
                 Featured Atelier Masterpieces:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[
-                  { title: 'Ayat-ul-Kursi Gold', idx: 0 },
-                  { title: 'Surah Ar-Rahman', idx: 1 },
-                  { title: 'Peach Wave 3D', idx: 4 },
-                  { title: 'Solstice Grandeur', idx: 5 },
-                ].map((item) => (
+                {heroShowcaseIds.map((item, idx) => (
                   <button
-                    key={item.title}
-                    onClick={() => setActiveHeroIndex(item.idx)}
+                    key={item.id}
+                    onClick={() => setActiveHeroIndex(idx)}
                     className={`px-2.5 py-1.5 rounded-lg border text-left text-xs transition-all cursor-pointer truncate ${
-                      activeHeroIndex === item.idx
+                      activeHeroIndex === idx
                         ? 'border-[#2B1A12] bg-[#2B1A12] font-semibold text-white shadow-xs'
                         : 'border-[#D9B8A0] text-[#3D2B22] hover:text-[#2B1A12] hover:bg-[#F5E6D8]'
                     }`}

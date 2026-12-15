@@ -55,8 +55,8 @@ export const TextureReveal: React.FC = () => {
           {/* Base Layer: Work in Progress (کام چل رہا ہے) */}
           <div className="absolute inset-0 bg-stone-100 flex items-center justify-center overflow-hidden">
             <img
-              src={resolveAssetUrl('/src/assets/images/artisan_wip_painting_1793887380577.jpg')}
-              alt="Work in progress artist hand sculpting impasto plaster"
+              src={resolveAssetUrl('/assets/aistudio/1000100476_8dae2520.jpg')}
+              alt="Work in progress artist hand sculpting 3D impasto plaster with palette knife"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />

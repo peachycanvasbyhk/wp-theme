@@ -29,29 +29,29 @@ export const ArtAdvisorModal: React.FC<ArtAdvisorModalProps> = ({
   const getRecommendedProduct = (): { product: Product; reason: string; recommendedSize: string } => {
     if (selectedAesthetic === 'spiritual') {
       return {
-        product: PRODUCTS[0], // Ayatul Kursi Gold
+        product: PRODUCTS.find((p) => p.id === 'pc-ayatul-kursi-gold') || PRODUCTS[0],
         reason: 'Selected for its profound spiritual serenity and authentic 24K gold leaf illumination that elevates sacred family spaces.',
         recommendedSize: selectedWallScale === 'grand' ? '36" x 48"' : '30" x 40"',
       };
     }
     if (selectedAesthetic === 'earthy') {
       return {
-        product: PRODUCTS[1], // Peach Terracotta Wave
-        reason: 'Selected for its rhythmic sculptural plaster relief and warm organic tones that create soothing tactile harmony.',
-        recommendedSize: selectedWallScale === 'grand' ? '48" x 72"' : '36" x 48"',
+        product: PRODUCTS.find((p) => p.id === 'pc-gilded-magnolia-gold-frame') || PRODUCTS[0],
+        reason: 'Selected for its hand-sculpted 3D botanical petals and 24K gold accents that bring organic architectural warmth.',
+        recommendedSize: selectedWallScale === 'grand' ? '36" x 48"' : '30" x 40"',
       };
     }
     if (selectedAesthetic === 'portrait') {
       return {
-        product: PRODUCTS[2], // Bespoke Oil Portrait
+        product: PRODUCTS.find((p) => p.id === 'pc-bespoke-oil-portrait') || PRODUCTS[0],
         reason: 'Selected for its intimate sentimental depth and museum-grade hand-painted impressionism crafted from your photograph.',
         recommendedSize: '24" x 36"',
       };
     }
     return {
-      product: PRODUCTS[3], // Solstice Grandeur
-      reason: 'Selected for its expansive architectural scale and dramatic lightplay designed specifically for luxury high-ceiling spaces.',
-      recommendedSize: '48" x 72" Monumental Statement',
+      product: PRODUCTS.find((p) => p.id === 'pc-golden-ocean-waves') || PRODUCTS[0],
+      reason: 'Selected for its sculptural 3D texture ridges and rich dramatic lightplay designed for luxury focal walls.',
+      recommendedSize: '36" x 48" Grand Statement',
     };
   };
 

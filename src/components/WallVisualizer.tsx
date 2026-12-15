@@ -223,11 +223,11 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                 )}
 
                 {/* Canvas Surface */}
-                <div className="relative overflow-hidden bg-stone-100 max-w-[420px] max-h-[340px] sm:max-w-[460px] sm:max-h-[380px]">
+                <div className="relative overflow-hidden bg-[#F6F1EA]">
                   <img
                     src={activeArtworkImage}
                     alt={selectedProduct.title}
-                    className="w-full h-full object-cover shadow-inner pointer-events-none"
+                    className="block w-auto h-auto max-w-[290px] max-h-[260px] sm:max-w-[360px] sm:max-h-[310px] object-contain shadow-inner pointer-events-none"
                     referrerPolicy="no-referrer"
                   />
 

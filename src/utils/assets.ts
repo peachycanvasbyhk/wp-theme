@@ -2,7 +2,7 @@ export interface PeachyWPProduct {
   id: string;
   wooId?: number;
   title: string;
-  category: 'calligraphy' | 'textured' | 'portraits' | 'resin';
+  category: 'calligraphy' | 'botanical' | 'textured' | 'portraits' | 'resin';
   categoryLabel: string;
   pricePKR: number;
   priceUSD: number;

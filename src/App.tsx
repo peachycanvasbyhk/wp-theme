@@ -67,6 +67,7 @@ export default function App() {
 
   const [activeCategory, setActiveCategory] = useState<ArtCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(12);
   
   // Modals & Drawers
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -271,14 +272,18 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F5E6D8] rounded-xl border border-[#D9B8A0]/60">
               {[
                 { id: 'all', label: 'All Works' },
-                { id: 'calligraphy', label: '24K Islamic Calligraphy' },
-                { id: 'textured', label: '3D Plaster & Impasto' },
+                { id: 'calligraphy', label: '24K Calligraphy' },
+                { id: 'botanical', label: '3D Botanical Florals' },
+                { id: 'textured', label: '3D Plaster & Arches' },
                 { id: 'portraits', label: 'Custom Portraits' },
-                { id: 'resin', label: 'Fluid Resin & Geode' },
+                { id: 'resin', label: 'Fluid Resin' },
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveCategory(tab.id as ArtCategory)}
+                  onClick={() => {
+                    setActiveCategory(tab.id as ArtCategory);
+                    setVisibleCount(12);
+                  }}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     activeCategory === tab.id
                       ? 'bg-[#2B1A12] text-white shadow-xs'
@@ -299,8 +304,11 @@ export default function App() {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by verse, title, or texture style..."
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setVisibleCount(12);
+              }}
+              placeholder="Search by verse, floral, wave, or style..."
               className="w-full pl-9 pr-4 py-2.5 bg-white border border-[#D9B8A0] rounded-xl text-xs text-[#2B1A12] focus:outline-none focus:ring-1 focus:ring-[#2B1A12]"
             />
           </div>
@@ -318,7 +326,8 @@ export default function App() {
             </button>
 
             <span className="text-xs text-[#3D2B22]/70 tabular-nums">
-              Showing <span className="font-bold text-[#2B1A12]">{filteredProducts.length}</span> pieces
+              Showing <span className="font-bold text-[#2B1A12]">{Math.min(visibleCount, filteredProducts.length)}</span> of{' '}
+              <span className="font-bold text-[#2B1A12]">{filteredProducts.length}</span> pieces
             </span>
           </div>
         </div>
@@ -332,6 +341,7 @@ export default function App() {
               onClick={() => {
                 setSearchQuery('');
                 setActiveCategory('all');
+                setVisibleCount(12);
               }}
               className="px-4 py-2 bg-[#2B1A12] text-white rounded-lg text-xs cursor-pointer hover:bg-[#E8A08A]"
             >
@@ -339,20 +349,39 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                currency={currency}
-                onOpenDetail={setSelectedProduct}
-                onOpenVisualizer={(prod) => {
-                  setVisualizerProduct(prod);
-                  setIsVisualizerOpen(true);
-                }}
-                onQuickAdd={handleQuickAdd}
-              />
-            ))}
+          <div className="space-y-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+              {filteredProducts.slice(0, visibleCount).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  currency={currency}
+                  onOpenDetail={setSelectedProduct}
+                  onOpenVisualizer={(prod) => {
+                    setVisualizerProduct(prod);
+                    setIsVisualizerOpen(true);
+                  }}
+                  onQuickAdd={handleQuickAdd}
+                />
+              ))}
+            </div>
+
+            {filteredProducts.length > visibleCount && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  onClick={() => setVisibleCount((prev) => prev + 12)}
+                  className="px-6 py-3 bg-[#2B1A12] hover:bg-[#3D2B22] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-sm"
+                >
+                  Load More Works ({filteredProducts.length - visibleCount} remaining)
+                </button>
+                <button
+                  onClick={() => setVisibleCount(filteredProducts.length)}
+                  className="px-5 py-3 bg-[#F5E6D8] hover:bg-[#ebd9c8] border border-[#D9B8A0] text-[#2B1A12] text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                >
+                  View All {filteredProducts.length} Pieces
+                </button>
+              </div>
+            )}
           </div>
         )}
 

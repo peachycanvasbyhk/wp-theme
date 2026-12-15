@@ -88,12 +88,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 onMouseEnter={() => setIsZooming(true)}
                 onMouseLeave={() => setIsZooming(false)}
                 onMouseMove={handleMouseMove}
-                className="relative aspect-4/3 rounded-xl overflow-hidden shadow-xl border border-[#D9B8A0] bg-white cursor-crosshair select-none"
+                className="relative aspect-square rounded-xl overflow-hidden shadow-xl border border-[#D9B8A0] bg-[#F6F1EA] p-4 flex items-center justify-center cursor-crosshair select-none"
               >
                 <img
                   src={resolveAssetUrl(product.image)}
                   alt={product.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(43,26,18,0.2)]"
                   referrerPolicy="no-referrer"
                 />
 
@@ -101,7 +101,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div 
                   className="absolute inset-0 pointer-events-none"
                   style={{
-                    border: selectedFrame.id === 'frameless-wrap' ? 'none' : `10px solid ${selectedFrame.colorHex}`,
+                    border: selectedFrame.id === 'frameless-wrap' ? 'none' : `8px solid ${selectedFrame.colorHex}`,
                   }}
                 />
 

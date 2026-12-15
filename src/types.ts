@@ -1,6 +1,6 @@
 export type Currency = 'PKR' | 'USD';
 
-export type ArtCategory = 'all' | 'calligraphy' | 'textured' | 'portraits' | 'resin';
+export type ArtCategory = 'all' | 'calligraphy' | 'botanical' | 'textured' | 'portraits' | 'resin';
 
 export interface Product {
   id: string;
