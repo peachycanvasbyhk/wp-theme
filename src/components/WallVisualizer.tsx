@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { X, Check, Upload, ShoppingBag, Sun, Moon, Lamp, Move, RotateCcw, Image as ImageIcon, Frame, Sparkles } from 'lucide-react';
 import { Product, Currency, FrameOption } from '../types';
 import { FRAME_OPTIONS } from '../data/products';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface WallVisualizerProps {
   products: Product[];
@@ -89,8 +90,8 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
   const frameAddon = currency === 'PKR' ? selectedFrame.priceAddonPKR : selectedFrame.priceAddonUSD;
   const totalPrice = Math.round(basePrice * currentSize.multiplier + frameAddon);
 
-  const activeWallImage = customRoomUrl || PRESET_ROOMS[activeRoomIndex].image;
-  const activeArtworkImage = customArtworkUrl || selectedProduct.image;
+  const activeWallImage = customRoomUrl || resolveAssetUrl(PRESET_ROOMS[activeRoomIndex].image);
+  const activeArtworkImage = customArtworkUrl || resolveAssetUrl(selectedProduct.image);
 
   // Custom room wall image upload
   const handleRoomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -354,7 +355,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                         : 'border-[#D9B8A0] opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <img src={room.image} alt={room.name} className="w-full h-full object-cover" />
+                    <img src={resolveAssetUrl(room.image)} alt={room.name} className="w-full h-full object-cover" />
                     <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] py-0.5 px-1 truncate text-center">
                       {room.name}
                     </span>
@@ -411,7 +412,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                     }`}
                     title={item.title}
                   >
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                    <img src={resolveAssetUrl(item.image)} alt={item.title} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

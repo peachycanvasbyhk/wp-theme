@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { X, Check, ShoppingBag, Compass, Star, ShieldCheck, Truck, Sparkles, MessageCircle, User } from 'lucide-react';
 import { Product, Currency, FrameOption } from '../types';
 import { FRAME_OPTIONS } from '../data/products';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -90,7 +91,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 className="relative aspect-4/3 rounded-xl overflow-hidden shadow-xl border border-[#D9B8A0] bg-white cursor-crosshair select-none"
               >
                 <img
-                  src={product.image}
+                  src={resolveAssetUrl(product.image)}
                   alt={product.title}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
@@ -109,7 +110,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <div
                     className="absolute inset-0 pointer-events-none bg-no-repeat transition-opacity duration-150"
                     style={{
-                      backgroundImage: `url(${product.image})`,
+                      backgroundImage: `url(${resolveAssetUrl(product.image)})`,
                       backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
                       backgroundSize: '280%',
                     }}

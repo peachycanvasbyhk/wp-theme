@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Compass, Sparkles, ArrowRight, Award, Eye, Star } from 'lucide-react';
 import { Currency, Product } from '../types';
 import { PRODUCTS } from '../data/products';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface HeroProps {
   currency: Currency;
@@ -129,7 +130,7 @@ export const Hero: React.FC<HeroProps> = ({
               className="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-[#C9A86A]/40 bg-stone-100 group cursor-pointer"
             >
               <img
-                src={activeArtwork.image}
+                src={resolveAssetUrl(activeArtwork.image)}
                 alt={activeArtwork.title}
                 className="w-full h-[400px] sm:h-[480px] lg:h-[530px] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                 referrerPolicy="no-referrer"
@@ -172,7 +173,7 @@ export const Hero: React.FC<HeroProps> = ({
             <div className="hidden sm:flex absolute -bottom-5 -left-5 bg-[#F2EDE7] border-2 border-[#C9A86A]/60 p-2.5 rounded-2xl shadow-xl items-center gap-3">
               <div className="w-12 h-12 rounded-full overflow-hidden border border-[#C9A86A] bg-white shrink-0">
                 <img
-                  src="/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp"
+                  src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
                   alt="Peachy Canvas by HK"
                   className="w-full h-full object-cover"
                 />

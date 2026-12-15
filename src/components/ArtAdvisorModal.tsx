@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Sparkles, ArrowRight, Check, Compass, ShoppingBag } from 'lucide-react';
 import { Product, Currency } from '../types';
 import { PRODUCTS } from '../data/products';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface ArtAdvisorModalProps {
   isOpen: boolean;
@@ -242,7 +243,7 @@ export const ArtAdvisorModal: React.FC<ArtAdvisorModalProps> = ({
               <div className="bg-white p-6 rounded-2xl border border-[#D9B8A0] shadow-sm max-w-md mx-auto text-left space-y-4">
                 <div className="aspect-4/3 rounded-xl overflow-hidden bg-stone-100 shadow-md">
                   <img
-                    src={recommendation.product.image}
+                    src={resolveAssetUrl(recommendation.product.image)}
                     alt={recommendation.product.title}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"

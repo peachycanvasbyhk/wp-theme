@@ -2,4 +2,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const mountEl = document.getElementById('peachy-canvas-app') || document.getElementById('root');
+if (mountEl) {
+  createRoot(mountEl).render(<App />);
+}

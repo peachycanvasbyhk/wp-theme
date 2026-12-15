@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Instagram, Facebook, Play, Pause, Heart, MessageCircle, ExternalLink, Sparkles } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface ReelCard {
   id: string;
@@ -127,7 +128,7 @@ export const SocialStudioReels: React.FC = () => {
               >
                 {/* Background Image / Motion simulation */}
                 <img
-                  src={reel.coverImage}
+                  src={resolveAssetUrl(reel.coverImage)}
                   alt={reel.title}
                   className={`w-full h-full object-cover transition-transform duration-700 ${
                     isPlaying ? 'scale-110 filter brightness-105' : 'group-hover:scale-105 filter brightness-95'

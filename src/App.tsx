@@ -17,9 +17,45 @@ import { Footer } from './components/Footer';
 import { PRODUCTS, FRAME_OPTIONS } from './data/products';
 import { Product, Currency, CartItem, ArtCategory, FrameOption, CustomCommissionState } from './types';
 import { MessageCircle, Sparkles, Compass, Check, Search, Eye } from 'lucide-react';
+import { PeachyWPProduct } from './utils/assets';
+
+function getInitialProducts(): Product[] {
+  if (typeof window !== 'undefined' && window.PEACHY_WP_DATA?.products && window.PEACHY_WP_DATA.products.length > 0) {
+    const wpProducts: Product[] = window.PEACHY_WP_DATA.products.map((wp: PeachyWPProduct) => ({
+      id: wp.id,
+      title: wp.title,
+      category: wp.category || 'textured',
+      categoryLabel: wp.categoryLabel || 'Original Canvas Art',
+      pricePKR: wp.pricePKR || 24000,
+      priceUSD: wp.priceUSD || Math.max(50, Math.round((wp.pricePKR || 24000) / 278)),
+      dimensions: wp.dimensions || '30" x 40"',
+      description: wp.description || 'Handcrafted original canvas art by Peachy Canvas by HK.',
+      story: wp.story || wp.description || 'Crafted in our studio atelier using archival pigments and museum-grade canvas.',
+      materials: wp.materials?.length ? wp.materials : ['380 GSM Belgian linen canvas', 'Archival sealing varnish'],
+      image: wp.image || '/src/assets/images/art_calligraphy_gold_leaf_1793871165429.jpg',
+      inStock: wp.inStock !== false,
+      leadTime: wp.leadTime || '5–7 business days',
+      rating: wp.rating || 4.95,
+      reviewsCount: wp.reviewsCount || 24,
+      featured: Boolean(wp.featured),
+      availableSizes: [
+        { label: 'Medium', dimensions: '24" x 32"', priceMultiplier: 0.8 },
+        { label: 'Standard Gallery (Popular)', dimensions: wp.dimensions || '30" x 40"', priceMultiplier: 1.0 },
+        { label: 'Grand Statement', dimensions: '36" x 48"', priceMultiplier: 1.35 },
+        { label: 'Monumental Collector', dimensions: '48" x 60"', priceMultiplier: 1.75 },
+      ],
+    }));
+    // Show WooCommerce products first, followed by curated showcase works if fewer than 6 products exist
+    return wpProducts.length >= 4 ? wpProducts : [...wpProducts, ...PRODUCTS];
+  }
+  return PRODUCTS;
+}
 
 export default function App() {
-  const [currency, setCurrency] = useState<Currency>('PKR');
+  const [products] = useState<Product[]>(() => getInitialProducts());
+  const [currency, setCurrency] = useState<Currency>(
+    typeof window !== 'undefined' && window.PEACHY_WP_DATA?.currency ? window.PEACHY_WP_DATA.currency : 'PKR'
+  );
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('pc_cart');
@@ -150,7 +186,7 @@ export default function App() {
   };
 
   // Filtered products
-  const filteredProducts = PRODUCTS.filter((item) => {
+  const filteredProducts = products.filter((item) => {
     const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
     const matchesSearch =
       searchQuery === '' ||
@@ -178,7 +214,7 @@ export default function App() {
         cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenVisualizer={() => {
-          setVisualizerProduct(PRODUCTS[0]);
+          setVisualizerProduct(products[0]);
           setIsVisualizerOpen(true);
         }}
         onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
@@ -193,7 +229,7 @@ export default function App() {
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         }}
         onOpenVisualizer={() => {
-          setVisualizerProduct(PRODUCTS[0]);
+          setVisualizerProduct(products[0]);
           setIsVisualizerOpen(true);
         }}
         onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
@@ -272,7 +308,7 @@ export default function App() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
-                setVisualizerProduct(filteredProducts[0] || PRODUCTS[0]);
+                setVisualizerProduct(filteredProducts[0] || products[0]);
                 setIsVisualizerOpen(true);
               }}
               className="text-xs text-[#2B1A12] hover:text-black font-semibold flex items-center gap-1.5 px-3.5 py-2 bg-[#F5E6D8] border border-[#D9B8A0] rounded-xl cursor-pointer hover:bg-[#E8A08A]/20 transition-colors"
@@ -350,7 +386,7 @@ export default function App() {
             </button>
             <button
               onClick={() => {
-                setVisualizerProduct(PRODUCTS[0]);
+                setVisualizerProduct(products[0]);
                 setIsVisualizerOpen(true);
               }}
               className="px-6 py-3.5 bg-[#F5E6D8] hover:bg-white text-[#2B1A12] text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2"
@@ -371,7 +407,7 @@ export default function App() {
       {/* Footer */}
       <Footer
         onOpenVisualizer={() => {
-          setVisualizerProduct(PRODUCTS[0]);
+          setVisualizerProduct(products[0]);
           setIsVisualizerOpen(true);
         }}
         onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
@@ -408,7 +444,7 @@ export default function App() {
       />
 
       <WallVisualizer
-        products={PRODUCTS}
+        products={products}
         currentProduct={visualizerProduct}
         currency={currency}
         isOpen={isVisualizerOpen}

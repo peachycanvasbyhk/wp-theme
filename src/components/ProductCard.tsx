@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, ShoppingBag, Eye, Star } from 'lucide-react';
 import { Product, Currency } from '../types';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface ProductCardProps {
   product: Product;
@@ -29,7 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         className="relative aspect-4/3 sm:aspect-5/4 overflow-hidden bg-[#F5E6D8]/50 cursor-pointer"
       >
         <img
-          src={product.image}
+          src={resolveAssetUrl(product.image)}
           alt={product.title}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           referrerPolicy="no-referrer"

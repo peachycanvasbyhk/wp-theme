@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Trash2, ArrowRight, ShoppingBag, ShieldCheck, MessageCircle } from 'lucide-react';
 import { CartItem, Currency } from '../types';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -127,7 +128,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className="flex gap-4 p-3.5 bg-white rounded-xl border border-[#D9B8A0] shadow-2xs"
                   >
                     <img
-                      src={item.image}
+                      src={resolveAssetUrl(item.image)}
                       alt={item.title}
                       className="w-20 h-20 object-cover rounded-lg shrink-0 border border-[#D9B8A0]"
                     />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail, MessageCircle, Instagram, Facebook, Shield, Heart } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface FooterProps {
   onOpenVisualizer: () => void;
@@ -24,7 +25,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex items-center gap-3.5">
               <div className="w-14 h-14 rounded-full overflow-hidden border border-[#C9A86A] bg-white shrink-0 shadow-md">
                 <img
-                  src="/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp"
+                  src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
                   alt="Peachy Canvas by HK Official Logo"
                   className="w-full h-full object-cover"
                 />

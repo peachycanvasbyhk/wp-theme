@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { Sparkles, MoveHorizontal, Brush, Palette, Award } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assets';
 
 export const TextureReveal: React.FC = () => {
   const [sliderPos, setSliderPos] = useState(50); // percentage
@@ -54,7 +55,7 @@ export const TextureReveal: React.FC = () => {
           {/* Base Layer: Work in Progress (کام چل رہا ہے) */}
           <div className="absolute inset-0 bg-stone-100 flex items-center justify-center overflow-hidden">
             <img
-              src="/src/assets/images/artisan_wip_painting_1793887380577.jpg"
+              src={resolveAssetUrl('/src/assets/images/artisan_wip_painting_1793887380577.jpg')}
               alt="Work in progress artist hand sculpting impasto plaster"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
@@ -73,7 +74,7 @@ export const TextureReveal: React.FC = () => {
             style={{ clipPath: `inset(0 0 0 ${sliderPos}%)` }}
           >
             <img
-              src="/src/assets/images/art_calligraphy_gold_leaf_1793871165429.jpg"
+              src={resolveAssetUrl('/src/assets/images/art_calligraphy_gold_leaf_1793871165429.jpg')}
               alt="Completed 24K gold leaf calligraphy masterpiece"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"

@@ -1,0 +1,95 @@
+/*
+Theme Name: Peachy Canvas by HK
+Theme URI: https://peachycanvasbyhk.com/
+Author: Peachy Canvas by HK
+Author URI: https://peachycanvasbyhk.com/
+Description: Luxury handcrafted canvas art, 3D textured impasto, 24K gold leaf Islamic calligraphy, interactive 3D wall visualizer, and bespoke commissions theme for Peachy Canvas by HK.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: peachy-canvas
+Tags: e-commerce, woocommerce, art-gallery, luxury, custom-colors
+*/
+
+:root {
+  --pc-peach: #E8A08A;
+  --pc-beige: #F5E6D8;
+  --pc-dark: #2B1A12;
+  --pc-taupe: #D9B8A0;
+  --pc-peach-hover: #F2B59A;
+  --pc-bg: #F2EDE7;
+  --pc-gold: #C9A86A;
+  --pc-body: #3D2B22;
+}
+
+body {
+  background-color: var(--pc-bg);
+  color: var(--pc-body);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-script {
+  font-family: 'Allura', 'Great Vibes', cursive !important;
+}
+
+.font-by-hk {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* WordPress & WooCommerce Inner Page Styling */
+.peachy-wp-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 20px 80px;
+}
+
+.peachy-wp-card {
+  background: #ffffff;
+  border: 1px solid rgba(217, 184, 160, 0.7);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 10px 30px -10px rgba(43, 26, 18, 0.08);
+}
+
+.peachy-wp-main h1,
+.peachy-wp-main h2,
+.peachy-wp-main h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--pc-dark);
+}
+
+.woocommerce #respond input#submit,
+.woocommerce a.button,
+.woocommerce button.button,
+.woocommerce input.button,
+.woocommerce #respond input#submit.alt,
+.woocommerce a.button.alt,
+.woocommerce button.button.alt,
+.woocommerce input.button.alt {
+  background-color: var(--pc-peach) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  padding: 12px 24px !important;
+  border: none !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.woocommerce #respond input#submit:hover,
+.woocommerce a.button:hover,
+.woocommerce button.button:hover,
+.woocommerce input.button:hover,
+.woocommerce #respond input#submit.alt:hover,
+.woocommerce a.button.alt:hover,
+.woocommerce button.button.alt:hover,
+.woocommerce input.button.alt:hover {
+  background-color: var(--pc-peach-hover) !important;
+}

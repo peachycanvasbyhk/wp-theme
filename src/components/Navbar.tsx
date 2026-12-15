@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Menu, X, Sparkles, Compass } from 'lucide-react';
 import { Currency } from '../types';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface NavbarProps {
   currency: Currency;
@@ -60,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Circular Official Logo */}
             <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shadow-sm border border-[#C9A86A]/60 bg-white shrink-0 group-hover:scale-105 transition-transform">
               <img
-                src="/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp"
+                src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
                 alt="Peachy Canvas by HK Official Logo"
                 className="w-full h-full object-cover"
               />
