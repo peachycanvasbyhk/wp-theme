@@ -3,11 +3,17 @@ import { X, Check, ShoppingBag, Compass, Star, ShieldCheck, Truck, Sparkles, Mes
 import { Product, Currency, FrameOption } from '../types';
 import { FRAME_OPTIONS } from '../data/products';
 import { resolveAssetUrl } from '../utils/assets';
+import {
+  STUDIO_WALL_THEMES,
+  StudioWallThemeId,
+  getStudioWallTheme,
+} from '../constants/galleryStyles';
 
 interface ProductDetailModalProps {
   product: Product | null;
   currency: Currency;
   isOpen: boolean;
+  initialWallTheme?: StudioWallThemeId;
   onClose: () => void;
   onAddToCart: (product: Product, sizeLabel: string, dimensions: string, frame: FrameOption, quantity: number) => void;
   onOpenVisualizer: (product: Product) => void;
@@ -17,25 +23,29 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   product,
   currency,
   isOpen,
+  initialWallTheme = 'linen',
   onClose,
   onAddToCart,
   onOpenVisualizer,
 }) => {
-  if (!isOpen || !product) return null;
-
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const [selectedFrame, setSelectedFrame] = useState<FrameOption>(FRAME_OPTIONS[0]);
   const [quantity, setQuantity] = useState(1);
   const [showHumanScale, setShowHumanScale] = useState(false);
+  const [previewWallId, setPreviewWallId] = useState<StudioWallThemeId>(initialWallTheme);
   const [isZooming, setIsZooming] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
   const imageRef = useRef<HTMLDivElement>(null);
+
+  if (!isOpen || !product) return null;
 
   const selectedSize = product.availableSizes[selectedSizeIndex] || product.availableSizes[0];
   const basePrice = currency === 'PKR' ? product.pricePKR : product.priceUSD;
   const frameAddon = currency === 'PKR' ? selectedFrame.priceAddonPKR : selectedFrame.priceAddonUSD;
   const unitPrice = Math.round(basePrice * selectedSize.priceMultiplier + frameAddon);
   const totalPrice = unitPrice * quantity;
+  const wallStyle = getStudioWallTheme(previewWallId);
+  const isFrameless = selectedFrame.id === 'frameless-wrap';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!imageRef.current) return;
@@ -77,49 +87,85 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         {/* Modal Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-y-auto">
           
-          {/* Left: Interactive Artwork Stage with Loupe & Scale Toggle */}
+          {/* Left: Interactive Artwork Stage with Tight Thin Frame, Loupe & Backdrop Swatches */}
           <div className="lg:col-span-6 p-6 sm:p-8 bg-[#F5E6D8]/50 flex flex-col items-center justify-center relative">
             
             <div className="w-full max-w-md space-y-4">
               
-              {/* Image Viewport */}
+              {/* Multi-Backdrop Viewport with Tight Thin Architectural Frame */}
               <div 
                 ref={imageRef}
                 onMouseEnter={() => setIsZooming(true)}
                 onMouseLeave={() => setIsZooming(false)}
                 onMouseMove={handleMouseMove}
-                className="relative aspect-square rounded-xl overflow-hidden shadow-xl border border-[#D9B8A0] bg-[#F6F1EA] p-4 flex items-center justify-center cursor-crosshair select-none"
+                className="relative aspect-square rounded-xl overflow-hidden shadow-xl border border-[#D9B8A0] cursor-crosshair select-none transition-colors duration-300"
+                style={{ backgroundColor: wallStyle.bgHex }}
               >
-                <img
-                  src={resolveAssetUrl(product.image)}
-                  alt={product.title}
-                  className="w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(43,26,18,0.2)]"
-                  referrerPolicy="no-referrer"
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{ backgroundImage: wallStyle.wallOverlay }}
                 />
 
-                {/* Simulated frame preview */}
-                <div 
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    border: selectedFrame.id === 'frameless-wrap' ? 'none' : `8px solid ${selectedFrame.colorHex}`,
-                  }}
-                />
+                <div
+                  className="absolute inset-6 flex items-center justify-center"
+                  style={{ containerType: 'size' }}
+                >
+                  <div
+                    className="relative inline-block transition-all duration-200"
+                    style={{
+                      padding: isFrameless ? '0px' : '5px',
+                      backgroundColor: isFrameless ? 'transparent' : selectedFrame.colorHex,
+                      border: isFrameless ? 'none' : `1px solid ${selectedFrame.borderColor}`,
+                      boxShadow: `0 22px 38px -10px ${wallStyle.shadowRgba}, 0 6px 14px -4px ${wallStyle.shadowRgba}`,
+                    }}
+                  >
+                    <div className={isFrameless ? '' : 'bg-white p-[1px] ring-1 ring-black/15'}>
+                      <img
+                        src={resolveAssetUrl(product.image)}
+                        alt={product.title}
+                        className="block w-auto h-auto max-w-[calc(100cqw-14px)] max-h-[calc(100cqh-14px)] object-contain"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  </div>
+                </div>
 
                 {/* Magnified Zoom Loupe Lens */}
                 {isZooming && (
                   <div
-                    className="absolute inset-0 pointer-events-none bg-no-repeat transition-opacity duration-150"
+                    className="absolute inset-0 pointer-events-none bg-no-repeat transition-opacity duration-150 bg-[#F6F1EA]"
                     style={{
                       backgroundImage: `url(${resolveAssetUrl(product.image)})`,
                       backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
-                      backgroundSize: '280%',
+                      backgroundSize: '260%',
                     }}
                   />
                 )}
 
                 {/* Hover instruction helper */}
-                <div className="absolute bottom-3 left-3 bg-[#2B1A12]/85 backdrop-blur-xs text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none border border-white/10">
+                <div className="absolute bottom-3 left-3 bg-[#2B1A12]/85 text-white text-[10px] px-2.5 py-1 rounded-md pointer-events-none border border-white/10">
                   {isZooming ? 'Zoomed Texture View (Move Cursor)' : 'Hover to Inspect Impasto & 24K Leaf'}
+                </div>
+              </div>
+
+              {/* Quick Studio Wall Backdrop Swatches */}
+              <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#D9B8A0]/80">
+                <span className="text-[11px] font-semibold text-[#3D2B22]">Wall Preview:</span>
+                <div className="flex items-center gap-1.5">
+                  {STUDIO_WALL_THEMES.map((theme) => (
+                    <button
+                      key={theme.id}
+                      onClick={() => setPreviewWallId(theme.id)}
+                      title={theme.label}
+                      className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
+                        previewWallId === theme.id
+                          ? 'ring-2 ring-[#2B1A12] ring-offset-1 scale-110 border-[#2B1A12]'
+                          : 'border-[#D9B8A0] hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: theme.swatchHex }}
+                      aria-label={`Preview on ${theme.label}`}
+                    />
+                  ))}
                 </div>
               </div>
 

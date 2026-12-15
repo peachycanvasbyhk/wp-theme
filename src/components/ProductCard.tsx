@@ -2,10 +2,18 @@ import React, { useState } from 'react';
 import { Compass, ShoppingBag, Eye, Star, Palette } from 'lucide-react';
 import { Product, Currency } from '../types';
 import { resolveAssetUrl } from '../utils/assets';
+import {
+  StudioWallThemeId,
+  ThinFrameThemeId,
+  getStudioWallTheme,
+  getThinFrameTheme,
+} from '../constants/galleryStyles';
 
 interface ProductCardProps {
   product: Product;
   currency: Currency;
+  studioWall?: StudioWallThemeId;
+  thinFrame?: ThinFrameThemeId;
   onOpenDetail: (product: Product) => void;
   onOpenVisualizer: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
@@ -14,6 +22,8 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   currency,
+  studioWall = 'linen',
+  thinFrame = 'gold',
   onOpenDetail,
   onOpenVisualizer,
   onQuickAdd,
@@ -22,31 +32,59 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const price = currency === 'PKR' ? product.pricePKR : product.priceUSD;
   const priceFormatted = currency === 'PKR' ? `₨ ${price.toLocaleString()}` : `$${price} USD`;
 
+  const wallStyle = getStudioWallTheme(studioWall);
+  const frameStyle = getThinFrameTheme(thinFrame);
+
   return (
     <article className="group relative flex flex-col h-full bg-white border border-[#D9B8A0]/60 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5">
-      {/* Unified Museum Gallery Showcase Stage (Identical 1:1 aspect & linen mat across all works) */}
+      {/* Unified Wall Backdrop Stage with Identical Tight Razor-Thin Architectural Frame */}
       <div
         onClick={() => onOpenDetail(product)}
-        className="relative aspect-square w-full bg-[#F6F1EA] p-5 sm:p-6 flex items-center justify-center overflow-hidden cursor-pointer border-b border-[#D9B8A0]/35"
+        className="relative aspect-square w-full overflow-hidden cursor-pointer border-b border-[#D9B8A0]/35 transition-colors duration-300"
+        style={{ backgroundColor: wallStyle.bgHex }}
       >
-        {!imgError ? (
-          <img
-            src={resolveAssetUrl(product.image)}
-            alt={product.title}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-contain drop-shadow-[0_10px_18px_rgba(43,26,18,0.22)] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <div className="w-full h-full rounded-xl bg-linear-to-br from-[#F5E6D8] to-[#E8A08A]/25 border border-[#D9B8A0]/60 flex flex-col items-center justify-center p-6 text-center gap-2">
-            <Palette className="w-8 h-8 text-[#C9A86A]" />
-            <span className="font-serif text-sm text-[#2B1A12] line-clamp-2">{product.title}</span>
-          </div>
-        )}
+        {/* Subtle studio wall light & ambient vignette */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+          style={{ backgroundImage: wallStyle.wallOverlay }}
+        />
+
+        {/* Container-sized stage so tight thin frame hugs both portrait & landscape canvases cleanly */}
+        <div
+          className="absolute inset-5 sm:inset-6 flex items-center justify-center"
+          style={{ containerType: 'size' }}
+        >
+          {!imgError ? (
+            <div
+              className="relative inline-block p-[4px] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              style={{
+                backgroundColor: frameStyle.frameHex,
+                border: `1px solid ${frameStyle.bevelHex}`,
+                boxShadow: `0 16px 28px -8px ${wallStyle.shadowRgba}, 0 4px 10px -2px ${wallStyle.shadowRgba}`,
+              }}
+            >
+              {/* Razor-thin 1px inner canvas rabbet border */}
+              <div className="bg-white p-[1px] ring-1 ring-black/15">
+                <img
+                  src={resolveAssetUrl(product.image)}
+                  alt={product.title}
+                  loading="lazy"
+                  onError={() => setImgError(true)}
+                  className="block w-auto h-auto max-w-[calc(100cqw-12px)] max-h-[calc(100cqh-12px)] object-contain"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="w-full h-full rounded-xl bg-linear-to-br from-[#F5E6D8] to-[#E8A08A]/25 border border-[#D9B8A0]/60 flex flex-col items-center justify-center p-6 text-center gap-2">
+              <Palette className="w-8 h-8 text-[#C9A86A]" />
+              <span className="font-serif text-sm text-[#2B1A12] line-clamp-2">{product.title}</span>
+            </div>
+          )}
+        </div>
 
         {/* Subtle hover overlay with quick gallery actions */}
-        <div className="absolute inset-0 bg-[#2B1A12]/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2.5 p-4">
+        <div className="absolute inset-0 bg-[#2B1A12]/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2.5 p-4 z-10">
           <button
             onClick={(e) => {
               e.stopPropagation();

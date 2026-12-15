@@ -54,7 +54,7 @@ export function resolveAssetUrl(path: string): string {
 
   if (wpThemeUrl) {
     const cleanBase = wpThemeUrl.replace(/\/$/, '');
-    if (path.startsWith('/assets/aistudio/')) {
+    if (path.startsWith('/assets/')) {
       return `${cleanBase}/public${path}`;
     }
     if (path.startsWith('/')) {
