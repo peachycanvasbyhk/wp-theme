@@ -161,12 +161,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Uniform Card Body & Baseline-Aligned Footer */}
-      <div className="p-5 flex flex-col flex-1 justify-between gap-3">
-        <div className="space-y-1.5">
+      {/* Calm Museum Catalog Body & Baseline-Aligned Price Row */}
+      <div className="px-5 py-4 flex flex-col flex-1 justify-between gap-3">
+        <div className="space-y-1">
           {/* Unboxed single-line typographic metadata */}
-          <div className="flex items-center gap-1.5 text-xs text-[#A88874] font-medium whitespace-nowrap overflow-hidden">
-            <span className="uppercase tracking-wider text-[#E8A08A] font-semibold text-[11px] truncate">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#A88874] font-medium whitespace-nowrap overflow-hidden">
+            <span className="uppercase tracking-wider text-[#C9A86A] font-semibold truncate">
               {product.categoryLabel}
             </span>
             <span aria-hidden="true">·</span>
@@ -180,40 +180,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           <h3
             onClick={() => onOpenDetail(product)}
-            className="font-serif text-lg sm:text-[19px] font-normal text-[#2B1A12] leading-snug line-clamp-2 min-h-[3.1rem] hover:text-[#E8A08A] transition-colors cursor-pointer"
+            className="font-serif text-[19px] font-normal text-[#2B1A12] leading-snug line-clamp-1 hover:text-[#E8A08A] transition-colors cursor-pointer"
           >
             {product.title}
           </h3>
-
-          <p className="text-xs text-[#3D2B22]/75 line-clamp-2 min-h-[2.45rem] leading-relaxed">
-            {product.description}
-          </p>
         </div>
 
         {/* Uniform Bottom Price & Action Bar */}
         <div className="pt-3 border-t border-[#F5E6D8] mt-auto flex items-center justify-between gap-2">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase tracking-wider text-[#A88874]">Starting from</span>
-            <span className="font-serif text-lg font-bold tabular-nums text-[#2B1A12] whitespace-nowrap">
-              {priceFormatted}
-            </span>
-          </div>
+          <span className="font-serif text-lg font-semibold tabular-nums text-[#2B1A12] whitespace-nowrap">
+            {priceFormatted}
+          </span>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => onOpenVisualizer(product)}
-              className="text-xs text-[#2B1A12] hover:text-[#E8A08A] px-2.5 py-1.5 rounded-lg hover:bg-[#F5E6D8] transition-colors cursor-pointer font-medium whitespace-nowrap"
+              className="text-xs text-[#3D2B22] hover:text-[#2B1A12] px-2.5 py-1.5 rounded-lg hover:bg-[#F5E6D8] transition-colors cursor-pointer font-medium whitespace-nowrap"
               title="Test in Room"
             >
-              Room View
+              Try Wall
             </button>
             <button
               onClick={() => onQuickAdd(product)}
-              className="p-2.5 bg-[#E8A08A] hover:bg-[#F2B59A] text-white rounded-xl transition-all cursor-pointer shadow-xs"
+              className="px-3 py-2 bg-[#2B1A12] hover:bg-[#E8A08A] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
               title="Add to shopping bag"
               aria-label={`Add ${product.title} to bag`}
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>Add</span>
             </button>
           </div>
         </div>

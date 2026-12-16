@@ -1,11 +1,11 @@
 import React from 'react';
-import { Star, CheckCircle2 } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { TESTIMONIALS } from '../data/products';
 
 export const CollectorReviews: React.FC = () => {
   return (
-    <section id="reviews" className="py-20 lg:py-24 bg-[#F2EDE7] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="reviews" className="py-16 lg:py-24 bg-[#F2EDE7] relative overflow-hidden">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
         
         {/* Section Header */}
         <div className="max-w-2xl mx-auto text-center space-y-3 mb-14">

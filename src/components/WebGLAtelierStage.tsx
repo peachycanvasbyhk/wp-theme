@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, RotateCcw, Sun, Lamp, Moon, Eye, Layers } from 'lucide-react';
+import { RotateCcw, Sun, Lamp, Moon, Layers } from 'lucide-react';
 import { Product, Currency } from '../types';
 import { resolveAssetUrl } from '../utils/assets';
 import { FrameProfileSizeId, FRAME_PROFILE_SIZES, getFrameProfileSize } from '../constants/galleryStyles';
@@ -19,9 +19,9 @@ interface WebGLAtelierStageProps {
   activeIndex: number;
   onSelectIndex: (idx: number) => void;
   onInspectProduct: (product: Product) => void;
-  onOpenVisualizer: (product: Product) => void;
+  onOpenVisualizer?: (product: Product) => void;
   onLightingChange?: (mood: LightingMoodId) => void;
-  currency: Currency;
+  currency?: Currency;
   fullBleedHero?: boolean;
 }
 
@@ -103,9 +103,9 @@ const LIGHTING_PRESETS: Record<
 };
 
 const CAMERA_PRESETS: Record<CameraPresetId, { label: string; pos: [number, number, number]; target: [number, number, number] }> = {
-  gallery: { label: 'Exhibition', pos: [0.08, 1.84, 3.92], target: [0, 1.72, 0] },
-  relief: { label: '3D Angle', pos: [2.05, 1.96, 3.35], target: [0, 1.72, 0] },
-  macro: { label: 'Brush Detail', pos: [-0.82, 1.8, 2.22], target: [0, 1.74, 0.06] },
+  gallery: { label: 'Front', pos: [0.05, 1.82, 4.35], target: [0, 1.66, 0] },
+  relief: { label: '3D Side', pos: [2.15, 1.94, 3.45], target: [0, 1.66, 0] },
+  macro: { label: 'Detail', pos: [-0.75, 1.78, 2.32], target: [0, 1.68, 0.05] },
 };
 
 const _vTargetPos = new THREE.Vector3();
@@ -164,10 +164,8 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   activeIndex,
   onSelectIndex,
   onInspectProduct,
-  onOpenVisualizer,
   onLightingChange,
-  currency,
-  fullBleedHero = true,
+  fullBleedHero = false,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [frameFinish, setFrameFinish] = useState<FrameFinishId>('gold');
@@ -175,7 +173,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   const [lightingMood, setLightingMood] = useState<LightingMoodId>('daylight');
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('gallery');
   const [explodedView, setExplodedView] = useState(false);
-  const [dockExpanded, setDockExpanded] = useState(true);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const stateRef = useRef({
@@ -922,7 +919,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   const currentItem = items[activeIndex] || items[0];
   const leftWingItem = items[(activeIndex + 1) % items.length] || currentItem;
   const rightWingItem = items[(activeIndex + 2) % items.length] || currentItem;
-  const price = currency === 'PKR' ? currentItem.product.pricePKR : currentItem.product.priceUSD;
 
   const activeFramePreset = FRAME_PRESETS[frameFinish];
   const activeProfile = getFrameProfileSize(profileSize);
@@ -930,14 +926,14 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     frameFinish === 'wrap'
       ? 0
       : activeProfile.id === 'slim'
-      ? 7
+      ? 6
       : activeProfile.id === 'statement'
-      ? 16
-      : 11;
+      ? 15
+      : 10;
 
   const stageBgClass =
     lightingMood === 'daylight'
-      ? 'bg-gradient-to-b from-[#F4EFE7] via-[#EFE8DE] to-[#E2D6C7]'
+      ? 'bg-gradient-to-b from-[#F5F0E8] via-[#EDE5D9] to-[#DFD3C3]'
       : lightingMood === 'spotlight'
       ? 'bg-gradient-to-b from-[#3A2B22] via-[#2D211A] to-[#211812]'
       : 'bg-gradient-to-b from-[#251A14] via-[#1E1510] to-[#140E0A]';
@@ -950,7 +946,7 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-[520px] select-none overflow-hidden transition-colors duration-500 ${stageBgClass}`}
+      className={`relative w-full h-full min-h-[460px] lg:min-h-[540px] select-none overflow-hidden transition-colors duration-500 ${stageBgClass}`}
       onPointerMove={(e) => {
         if (!webglFailed) return;
         const rect = e.currentTarget.getBoundingClientRect();
@@ -964,47 +960,48 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     >
       {webglFailed ? (
         <div
-          className={`w-full h-full flex items-center justify-center relative pb-20 ${
-            fullBleedHero ? 'lg:pl-[38%] lg:pr-8' : 'px-6'
+          className={`w-full h-full min-h-[460px] lg:min-h-[540px] flex items-center justify-center relative pb-16 ${
+            fullBleedHero ? 'lg:pl-[38%] lg:pr-8' : 'px-6 sm:px-10'
           }`}
         >
-          {/* Architectural ambient gallery wall pilasters & spotlight glow */}
+          {/* Architectural ambient gallery wall pilasters & warm studio light */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
                 lightingMood === 'daylight'
-                  ? 'radial-gradient(circle at 68% 35%, rgba(255,250,242,0.85) 0%, rgba(239,232,222,0) 62%)'
-                  : 'radial-gradient(circle at 68% 28%, rgba(255,220,170,0.22) 0%, rgba(30,21,16,0) 60%)',
+                  ? 'radial-gradient(circle at 50% 34%, rgba(255,252,246,0.92) 0%, rgba(237,229,217,0) 64%)'
+                  : 'radial-gradient(circle at 50% 26%, rgba(255,222,175,0.22) 0%, rgba(30,21,16,0) 60%)',
             }}
           />
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute top-8 inset-x-10 h-px pointer-events-none"
+            style={{ backgroundColor: 'rgba(201, 168, 106, 0.35)' }}
+          />
 
-          {/* Side Wing Canvases (clickable) */}
-          <div className="hidden xl:flex items-center justify-center gap-10 relative z-10 w-full max-w-4xl">
+          {/* Side Wing Canvases + Central Exhibition Canvas */}
+          <div className="hidden md:flex items-center justify-center gap-8 lg:gap-10 relative z-10 w-full max-w-3xl">
             <button
               type="button"
               onClick={() => onSelectIndex((activeIndex + 1) % items.length)}
-              title={`Switch to ${leftWingItem.product.title}`}
-              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-80 hover:opacity-100 shrink-0"
-              style={{ transform: 'perspective(1100px) rotateY(16deg) translateY(10px)' }}
+              title={`Exhibit ${leftWingItem.product.title}`}
+              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-75 hover:opacity-100 shrink-0"
+              style={{ transform: 'perspective(1100px) rotateY(16deg) translateY(8px)' }}
             >
               <div
-                className="p-2 shadow-xl transition-colors"
-                style={{
-                  backgroundColor: activeFramePreset.swatch,
-                  borderRadius: '2px',
-                }}
+                className="p-1.5 shadow-lg transition-colors"
+                style={{ backgroundColor: activeFramePreset.swatch }}
               >
                 <img
                   src={resolveAssetUrl(leftWingItem.product.image)}
                   alt={leftWingItem.product.title}
-                  className="w-28 h-36 object-cover bg-[#FAF7F2]"
+                  className="w-24 h-32 object-cover bg-[#FAF7F2]"
                 />
               </div>
             </button>
 
-            {/* Primary Centerpiece Exhibition Canvas on Plinth */}
             <div className="relative flex flex-col items-center">
               <div
                 onClick={() => onInspectProduct(currentItem.product)}
@@ -1015,63 +1012,59 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
                   transformStyle: 'preserve-3d',
                 }}
               >
-                {/* Backing layer (separates in Explode 3D) */}
                 <div
-                  className="relative p-1.5 transition-all duration-500"
+                  className="relative transition-all duration-500"
                   style={{
                     backgroundColor: activeFramePreset.swatch,
                     padding: `${framePx}px`,
                     boxShadow: explodedView
                       ? '-18px 28px 42px rgba(26, 16, 10, 0.34)'
-                      : '0 26px 48px -12px rgba(26, 16, 10, 0.32)',
-                    transform: explodedView ? 'translateZ(26px)' : 'translateZ(0px)',
+                      : '0 26px 46px -12px rgba(26, 16, 10, 0.3)',
+                    transform: explodedView ? 'translateZ(24px)' : 'translateZ(0px)',
                   }}
                 >
                   <div
                     className="bg-[#FAF6F0] transition-all duration-500"
                     style={{
-                      padding: activeProfile.id === 'gallery-mat' ? '14px' : '4px',
+                      padding: activeProfile.id === 'gallery-mat' ? '12px' : '4px',
                     }}
                   >
                     <img
                       src={resolveAssetUrl(currentItem.product.image)}
                       alt={currentItem.product.title}
-                      className="max-h-[320px] sm:max-h-[360px] w-auto object-contain block"
+                      className="max-h-[300px] lg:max-h-[340px] w-auto object-contain block"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Stone Exhibition Plinth */}
-              <div className="mt-4 w-56 h-3 rounded-sm bg-[#C9A86A]/70 shadow-sm" />
-              <div className="w-64 h-6 bg-[#E6DCD0] border-t border-[#C9A86A]/45 shadow-lg rounded-b-sm" />
+              <div className="mt-4 w-52 h-2.5 rounded-t-sm bg-[#C9A86A]/75 shadow-sm" />
+              <div className="w-60 h-5 bg-[#E6DCD0] border-t border-[#C9A86A]/45 shadow-lg rounded-b-sm" />
             </div>
 
             <button
               type="button"
               onClick={() => onSelectIndex((activeIndex + 2) % items.length)}
-              title={`Switch to ${rightWingItem.product.title}`}
-              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-80 hover:opacity-100 shrink-0"
-              style={{ transform: 'perspective(1100px) rotateY(-16deg) translateY(10px)' }}
+              title={`Exhibit ${rightWingItem.product.title}`}
+              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-75 hover:opacity-100 shrink-0"
+              style={{ transform: 'perspective(1100px) rotateY(-16deg) translateY(8px)' }}
             >
               <div
-                className="p-2 shadow-xl transition-colors"
-                style={{
-                  backgroundColor: activeFramePreset.swatch,
-                  borderRadius: '2px',
-                }}
+                className="p-1.5 shadow-lg transition-colors"
+                style={{ backgroundColor: activeFramePreset.swatch }}
               >
                 <img
                   src={resolveAssetUrl(rightWingItem.product.image)}
                   alt={rightWingItem.product.title}
-                  className="w-28 h-36 object-cover bg-[#FAF7F2]"
+                  className="w-24 h-32 object-cover bg-[#FAF7F2]"
                 />
               </div>
             </button>
           </div>
 
-          {/* Compact Mobile/Tablet Fallback View (below xl) */}
-          <div className="flex xl:hidden flex-col items-center relative z-10">
+          {/* Mobile Exhibition Canvas */}
+          <div className="flex md:hidden flex-col items-center relative z-10">
             <div
               onClick={() => onInspectProduct(currentItem.product)}
               className="cursor-pointer transition-all duration-500"
@@ -1090,185 +1083,127 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
                   <img
                     src={resolveAssetUrl(currentItem.product.image)}
                     alt={currentItem.product.title}
-                    className="max-h-[300px] sm:max-h-[350px] w-auto object-contain block"
+                    className="max-h-[290px] w-auto object-contain block"
                   />
                 </div>
               </div>
             </div>
-            <div className="mt-3 w-48 h-2.5 bg-[#C9A86A]/70 rounded-sm" />
+            <div className="mt-3 w-44 h-2 bg-[#C9A86A]/70 rounded-sm" />
           </div>
         </div>
       ) : (
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       )}
 
-      {/* Top-Right Compact Artwork Exhibition Plaque */}
-      <div className="hidden md:flex absolute top-5 right-6 z-20 items-start gap-2.5 pointer-events-none">
-        <div
-          onClick={() => onInspectProduct(currentItem.product)}
-          className="pointer-events-auto cursor-pointer bg-[#FAF7F2]/95 border border-[#C9A86A]/65 rounded-xl px-3.5 py-2.5 shadow-lg max-w-[270px] hover:bg-white transition-colors"
-        >
-          <div className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A]">
-            3D Exhibit · Drag to Orbit
-          </div>
-          <h3 className="font-serif text-sm text-[#2B1A12] leading-snug truncate">
-            {currentItem.product.title}
-          </h3>
-          <div className="flex items-center gap-2 text-[11px] text-[#3D2B22]/80 mt-0.5 tabular-nums">
-            <span>{currentItem.product.dimensions}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-bold text-[#2B1A12]">
-              {currency === 'PKR' ? `₨ ${price.toLocaleString()}` : `$${price} USD`}
-            </span>
-          </div>
-        </div>
-
-        <button
-          onClick={() => onOpenVisualizer(currentItem.product)}
-          className="pointer-events-auto px-3.5 py-2.5 bg-[#2B1A12] hover:bg-[#3D2B22] text-white text-xs font-semibold rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 border border-[#C9A86A]/50"
-          title="Place this painting on your own room wall"
-        >
-          <Eye className="w-3.5 h-3.5 text-[#E8A08A]" />
-          <span>Try on Your Wall</span>
-        </button>
-      </div>
-
-      {/* Collapsible Bottom 3D Studio Control Dock */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(96%,980px)] flex flex-col items-center pointer-events-none z-20">
-        <button
-          onClick={() => setDockExpanded((prev) => !prev)}
-          className="pointer-events-auto mb-1.5 px-3 py-1 bg-[#2B1A12] text-[#F5E6D8] hover:text-white text-[10px] font-semibold uppercase tracking-wider rounded-full shadow-md flex items-center gap-1 cursor-pointer border border-[#C9A86A]/55"
-        >
-          {dockExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-          <span>{dockExpanded ? 'Hide 3D Controls' : '3D Frame & Lighting Studio'}</span>
-        </button>
-
-        {dockExpanded && (
-          <div className="pointer-events-auto w-full bg-[#FAF7F2]/96 border border-[#C9A86A]/60 rounded-2xl shadow-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            {/* Masterpiece Switcher */}
-            <div className="flex items-center gap-1 overflow-x-auto max-w-full">
-              {items.map((item, idx) => (
-                <button
-                  key={item.product.id}
-                  onClick={() => onSelectIndex(idx)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeIndex === idx ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:bg-[#F5E6D8]'
-                  }`}
-                >
-                  {item.shortLabel}
-                </button>
-              ))}
-            </div>
-
-            {/* Frame Color + Frame Size + Explode + Lighting + Camera */}
-            <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+      {/* Single Calm Bottom Studio Control Strip (no floating corner plaques or cluttered rows) */}
+      <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[95%]">
+        <div className="bg-[#FAF7F2]/96 border border-[#C9A86A]/55 rounded-full shadow-lg px-3 py-1.5 flex items-center gap-2.5 overflow-x-auto text-[11px]">
+          {/* 7 Frame Color Swatches */}
+          <div className="flex items-center gap-1 shrink-0">
+            {(Object.keys(FRAME_PRESETS) as FrameFinishId[]).map((fid) => (
               <button
-                onClick={() => setExplodedView((v) => !v)}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                  explodedView
-                    ? 'bg-[#E8A08A] border-[#E8A08A] text-white'
-                    : 'bg-[#F2EDE7] border-[#D9B8A0]/60 text-[#2B1A12] hover:bg-white'
+                key={fid}
+                onClick={() => setFrameFinish(fid)}
+                title={`${FRAME_PRESETS[fid].label} frame`}
+                aria-label={`${FRAME_PRESETS[fid].label} frame`}
+                className={`w-4 h-4 rounded-full border cursor-pointer transition-transform ${
+                  frameFinish === fid
+                    ? 'scale-120 ring-2 ring-[#2B1A12] ring-offset-1 border-[#2B1A12]'
+                    : 'border-black/25 hover:scale-110'
+                }`}
+                style={{ backgroundColor: FRAME_PRESETS[fid].swatch }}
+              />
+            ))}
+          </div>
+
+          <span className="h-3.5 w-px bg-[#D9B8A0]/70 shrink-0" aria-hidden="true" />
+
+          {/* Width Selector */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            {FRAME_PROFILE_SIZES.slice(0, 3).map((prof) => (
+              <button
+                key={prof.id}
+                onClick={() => setProfileSize(prof.id)}
+                className={`px-2 py-0.5 rounded-full font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  profileSize === prof.id ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
                 }`}
               >
-                <Layers className="w-3 h-3" />
-                <span>{explodedView ? 'Assemble' : 'Explode 3D'}</span>
+                {prof.widthMetric}
               </button>
-
-              {/* Frame Color Dots */}
-              <div className="flex items-center gap-1 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
-                {(Object.keys(FRAME_PRESETS) as FrameFinishId[]).map((fid) => (
-                  <button
-                    key={fid}
-                    onClick={() => setFrameFinish(fid)}
-                    title={FRAME_PRESETS[fid].label}
-                    className={`flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                      frameFinish === fid ? 'bg-white text-[#2B1A12] shadow-xs ring-1 ring-[#2B1A12]/25' : 'text-[#3D2B22]/80 hover:text-[#2B1A12]'
-                    }`}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
-                      style={{ backgroundColor: FRAME_PRESETS[fid].swatch }}
-                    />
-                    <span className="hidden xl:inline">{FRAME_PRESETS[fid].label}</span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Frame Size / Thickness */}
-              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
-                {FRAME_PROFILE_SIZES.slice(0, 3).map((prof) => (
-                  <button
-                    key={prof.id}
-                    onClick={() => setProfileSize(prof.id)}
-                    title={`${prof.label} (${prof.widthMetric})`}
-                    className={`px-1.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer whitespace-nowrap ${
-                      profileSize === prof.id ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                    }`}
-                  >
-                    {prof.widthMetric}
-                  </button>
-                ))}
-              </div>
-
-              {/* Lighting Mood */}
-              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
-                <button
-                  onClick={() => setLightingMood('daylight')}
-                  title="Natural Daylight Gallery"
-                  className={`p-1.5 rounded-md cursor-pointer ${
-                    lightingMood === 'daylight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22]'
-                  }`}
-                >
-                  <Sun className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setLightingMood('spotlight')}
-                  title="Warm Gallery Spotlight"
-                  className={`p-1.5 rounded-md cursor-pointer ${
-                    lightingMood === 'spotlight' ? 'bg-[#2B1A12] text-[#C9A86A]' : 'text-[#3D2B22]'
-                  }`}
-                >
-                  <Lamp className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setLightingMood('evening')}
-                  title="Atelier Noir & Gold"
-                  className={`p-1.5 rounded-md cursor-pointer ${
-                    lightingMood === 'evening' ? 'bg-[#2B1A12] text-[#E8A08A]' : 'text-[#3D2B22]'
-                  }`}
-                >
-                  <Moon className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Camera Angles */}
-              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
-                {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((cid) => (
-                  <button
-                    key={cid}
-                    onClick={() => setCameraPreset(cid)}
-                    className={`px-2 py-1 rounded-md text-[10px] font-semibold cursor-pointer whitespace-nowrap ${
-                      cameraPreset === cid ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                    }`}
-                  >
-                    {CAMERA_PRESETS[cid].label}
-                  </button>
-                ))}
-                <button
-                  onClick={() => {
-                    setExplodedView(false);
-                    setCameraPreset('gallery');
-                    sceneApiRef.current?.moveToPreset();
-                  }}
-                  title="Reset camera"
-                  className="p-1 text-[#3D2B22] hover:text-[#2B1A12] cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
-        )}
+
+          <span className="h-3.5 w-px bg-[#D9B8A0]/70 shrink-0" aria-hidden="true" />
+
+          {/* Angle + Explode */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((cid) => (
+              <button
+                key={cid}
+                onClick={() => setCameraPreset(cid)}
+                className={`px-2 py-0.5 rounded-full font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  cameraPreset === cid ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                }`}
+              >
+                {CAMERA_PRESETS[cid].label}
+              </button>
+            ))}
+            <button
+              onClick={() => setExplodedView((v) => !v)}
+              title="Inspect separated 3D layers"
+              className={`px-2 py-0.5 rounded-full font-semibold cursor-pointer whitespace-nowrap flex items-center gap-1 transition-colors ${
+                explodedView ? 'bg-[#E8A08A] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+              }`}
+            >
+              <Layers className="w-3 h-3" />
+              <span className="hidden sm:inline">Layers</span>
+            </button>
+          </div>
+
+          <span className="h-3.5 w-px bg-[#D9B8A0]/70 shrink-0" aria-hidden="true" />
+
+          {/* Lighting & Reset */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              onClick={() => setLightingMood('daylight')}
+              title="Daylight Gallery"
+              className={`p-1 rounded-full cursor-pointer ${
+                lightingMood === 'daylight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22]'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setLightingMood('spotlight')}
+              title="Warm Spotlight"
+              className={`p-1 rounded-full cursor-pointer ${
+                lightingMood === 'spotlight' ? 'bg-[#2B1A12] text-[#C9A86A]' : 'text-[#3D2B22]'
+              }`}
+            >
+              <Lamp className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setLightingMood('evening')}
+              title="Evening Noir"
+              className={`p-1 rounded-full cursor-pointer ${
+                lightingMood === 'evening' ? 'bg-[#2B1A12] text-[#E8A08A]' : 'text-[#3D2B22]'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                setExplodedView(false);
+                setCameraPreset('gallery');
+                sceneApiRef.current?.moveToPreset();
+              }}
+              title="Reset view"
+              className="p-1 text-[#3D2B22] hover:text-[#2B1A12] cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

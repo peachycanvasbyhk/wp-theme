@@ -35,7 +35,7 @@ export const TextureReveal: React.FC<TextureRevealProps> = ({
 
   return (
     <section id="craft" className="py-16 lg:py-24 bg-[#FAF7F2] relative overflow-hidden border-y border-[#D9B8A0]/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Atelier Transformation Story + Bespoke CTA */}
           <div className="lg:col-span-5 space-y-5">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Menu, X, Sparkles, Compass } from 'lucide-react';
+import { ShoppingBag, Menu, X } from 'lucide-react';
 import { Currency } from '../types';
 import { resolveAssetUrl } from '../utils/assets';
 
@@ -34,129 +34,124 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Top announcement strip */}
-      <div className="bg-[#2B1A12] text-[#F5E6D8] text-[11px] py-1.5 px-4 text-center tracking-wide font-light flex items-center justify-center gap-3 border-b border-[#C9A86A]/30">
+      {/* Slim single-line top strip */}
+      <div className="bg-[#2B1A12] text-[#F5E6D8] text-[11px] py-1.5 px-4 text-center tracking-wide font-light flex items-center justify-center gap-3 border-b border-[#C9A86A]/25">
         <span>Handcrafted Original Canvas Art</span>
         <span className="opacity-40 text-[#C9A86A]">·</span>
-        <span className="hidden sm:inline">Complimentary Insured Delivery Over {currency === 'PKR' ? '₨ 20,000' : '$100'}</span>
+        <span className="hidden sm:inline">Insured Wooden-Crate Delivery Over {currency === 'PKR' ? '₨ 20,000' : '$100'}</span>
         <span className="hidden sm:inline opacity-40 text-[#C9A86A]">·</span>
-        <button 
+        <button
           onClick={onOpenTracking}
-          className="underline hover:text-[#E8A08A] transition-colors cursor-pointer text-[#C9A86A]"
+          className="hover:text-[#E8A08A] transition-colors cursor-pointer text-[#C9A86A] underline underline-offset-4"
         >
           Track Order
         </button>
       </div>
 
-      {/* Main Top Bar: Zone 1 (Logo + Flowing Allura Wordmark) - Zone 2 (Nav Links) - Zone 3 (Currency + Cart) */}
-      <header className="sticky top-0 z-40 bg-[#F2EDE7]/95 backdrop-blur-md border-b border-[#D9B8A0]/50 shadow-2xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-6">
+      {/* Main Top Bar: Zone 1 (Wordmark) - Zone 2 (Clean Typography Links) - Zone 3 (Currency + Bag) */}
+      <header className="sticky top-0 z-40 bg-[#F2EDE7]/96 border-b border-[#D9B8A0]/55 transition-colors">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[70px] flex items-center justify-between gap-8">
           
           {/* Zone 1: Official Logo + Allura Script Wordmark */}
-          <a 
-            href="#" 
-            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center gap-2.5 shrink-0 group select-none"
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-3 shrink-0 group select-none"
           >
-            {/* Circular Official Logo */}
-            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shadow-sm border border-[#C9A86A]/60 bg-white shrink-0 group-hover:scale-105 transition-transform">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#C9A86A]/65 bg-white shrink-0">
               <img
                 src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
-                alt="Peachy Canvas by HK Official Logo"
+                alt="Peachy Canvas by HK"
                 className="w-full h-full object-cover"
               />
             </div>
 
-            {/* Typography Lockup: Allura Script + Cormorant Garamond */}
             <div className="flex flex-col justify-center">
-              <span className="font-script text-2xl sm:text-3xl text-[#2B1A12] tracking-normal leading-[1.05] pt-0.5">
+              <span className="font-script text-2xl sm:text-[28px] text-[#2B1A12] leading-none pt-0.5 whitespace-nowrap">
                 Peachy Canvas
               </span>
-              <span className="font-by-hk text-[9px] text-[#A88874] font-light -mt-1 pl-0.5">
+              <span className="font-by-hk text-[9px] text-[#A88874] font-light -mt-0.5 pl-0.5 tracking-[3.5px] whitespace-nowrap">
                 BY HK
               </span>
             </div>
           </a>
 
-          {/* Zone 2: 4-5 concise single-line text links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#3D2B22]">
+          {/* Zone 2: 5 concise single-line text links */}
+          <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#3D2B22]">
             <button
               onClick={() => scrollToSection('collection')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              Curated Gallery
+              Gallery
             </button>
 
             <button
               onClick={onOpenVisualizer}
-              className="flex items-center gap-1.5 hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
+              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              <Compass className="w-4 h-4 text-[#E8A08A]" />
               Wall Visualizer
             </button>
 
             <button
               onClick={onOpenCustomStudio}
-              className="flex items-center gap-1.5 hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
+              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              <Sparkles className="w-4 h-4 text-[#C9A86A]" />
-              Bespoke Atelier
+              Bespoke
             </button>
 
             <button
               onClick={() => scrollToSection('craft')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              The Technique
+              The Craft
             </button>
 
             <button
               onClick={() => scrollToSection('reviews')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              Collector Stories
+              Collectors
             </button>
           </nav>
 
-          {/* Zone 3: 1 primary action area (Currency switcher + Cart button) */}
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-            {/* Currency toggle */}
-            <div className="hidden sm:flex items-center bg-[#F5E6D8] p-1 rounded-lg text-xs font-medium border border-[#D9B8A0]/60">
+          {/* Zone 3: Currency toggle + Bag action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:flex items-center bg-[#EAE2D7] p-0.5 rounded-lg text-[11px] font-semibold border border-[#D9B8A0]/50">
               <button
                 onClick={() => onCurrencyToggle('PKR')}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  currency === 'PKR' ? 'bg-[#2B1A12] text-white shadow-xs' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  currency === 'PKR' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
                 }`}
-                title="Switch to Pakistani Rupees"
               >
-                PKR (₨)
+                PKR
               </button>
               <button
                 onClick={() => onCurrencyToggle('USD')}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  currency === 'USD' ? 'bg-[#2B1A12] text-white shadow-xs' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  currency === 'USD' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
                 }`}
-                title="Switch to US Dollars"
               >
-                USD ($)
+                USD
               </button>
             </div>
 
-            {/* Shopping Bag Button */}
             <button
               onClick={onOpenCart}
-              className="relative p-2.5 text-[#2B1A12] hover:text-black transition-colors cursor-pointer rounded-full bg-[#F5E6D8] hover:bg-[#E8A08A]/20 border border-[#D9B8A0]/60"
+              className="relative px-3.5 py-2 text-[#2B1A12] hover:bg-[#E8A08A]/15 transition-colors cursor-pointer rounded-full bg-[#FAF7F2] border border-[#D9B8A0]/70 flex items-center gap-2 text-xs font-semibold whitespace-nowrap shrink-0"
               aria-label="View shopping bag"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden lg:inline">Bag</span>
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#E8A08A] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center tabular-nums shadow-xs">
+                <span className="bg-[#E8A08A] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums">
                   {cartCount}
                 </span>
               )}
             </button>
 
-            {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden p-2 text-[#2B1A12] hover:text-black cursor-pointer"

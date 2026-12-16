@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MessageCircle, Instagram, Facebook, Shield, Heart } from 'lucide-react';
+import { Mail, MessageCircle, Instagram, Facebook } from 'lucide-react';
 import { resolveAssetUrl } from '../utils/assets';
 
 interface FooterProps {
@@ -15,7 +15,7 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   return (
     <footer className="bg-[#2B1A12] text-[#F5E6D8] pt-16 pb-12 border-t-2 border-[#C9A86A]/40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
         
         {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             <p className="text-xs text-[#F5E6D8]/80 font-light leading-relaxed max-w-sm">
-              Creating transcendent, museum-grade physical canvas art. Specializing in tactile 3D impasto plaster relief, modern Islamic calligraphy with 24K gold leaf gilding, and bespoke commissioned portraits for discerning collectors.
+              Creating transcendent, museum-grade physical canvas art. Specializing in tactile 3D impasto plaster relief, modern Islamic calligraphy with 24K gold leaf gilding, and bespoke custom commissions for discerning collectors.
             </p>
 
             {/* Social Media Links from User Brief */}
@@ -119,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a href="#collection" className="hover:text-[#E8A08A] transition-colors">
-                  Bespoke Heirloom Oil Portraits
+                  Circular Medallion Artworks
                 </a>
               </li>
               <li>
