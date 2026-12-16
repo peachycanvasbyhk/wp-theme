@@ -35,11 +35,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {/* Top announcement strip */}
-      <div className="bg-[#2B1A12] text-[#F5E6D8] text-xs py-2 px-4 text-center tracking-wide font-light flex items-center justify-center gap-3 border-b border-[#C9A86A]/30">
+      <div className="bg-[#2B1A12] text-[#F5E6D8] text-[11px] py-1.5 px-4 text-center tracking-wide font-light flex items-center justify-center gap-3 border-b border-[#C9A86A]/30">
         <span>Handcrafted Original Canvas Art</span>
         <span className="opacity-40 text-[#C9A86A]">·</span>
-        <span>Complimentary Insured Delivery on Orders Over {currency === 'PKR' ? '₨ 20,000' : '$100'}</span>
-        <span className="opacity-40 text-[#C9A86A]">·</span>
+        <span className="hidden sm:inline">Complimentary Insured Delivery Over {currency === 'PKR' ? '₨ 20,000' : '$100'}</span>
+        <span className="hidden sm:inline opacity-40 text-[#C9A86A]">·</span>
         <button 
           onClick={onOpenTracking}
           className="underline hover:text-[#E8A08A] transition-colors cursor-pointer text-[#C9A86A]"
@@ -50,16 +50,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Main Top Bar: Zone 1 (Logo + Flowing Allura Wordmark) - Zone 2 (Nav Links) - Zone 3 (Currency + Cart) */}
       <header className="sticky top-0 z-40 bg-[#F2EDE7]/95 backdrop-blur-md border-b border-[#D9B8A0]/50 shadow-2xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-22 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-6">
           
           {/* Zone 1: Official Logo + Allura Script Wordmark */}
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center gap-3 shrink-0 group select-none"
+            className="flex items-center gap-2.5 shrink-0 group select-none"
           >
             {/* Circular Official Logo */}
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shadow-sm border border-[#C9A86A]/60 bg-white shrink-0 group-hover:scale-105 transition-transform">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shadow-sm border border-[#C9A86A]/60 bg-white shrink-0 group-hover:scale-105 transition-transform">
               <img
                 src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
                 alt="Peachy Canvas by HK Official Logo"
@@ -69,10 +69,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Typography Lockup: Allura Script + Cormorant Garamond */}
             <div className="flex flex-col justify-center">
-              <span className="font-script text-3xl sm:text-4xl text-[#2B1A12] tracking-normal leading-[1.1] pt-1">
+              <span className="font-script text-2xl sm:text-3xl text-[#2B1A12] tracking-normal leading-[1.05] pt-0.5">
                 Peachy Canvas
               </span>
-              <span className="font-by-hk text-[10px] text-[#A88874] font-light -mt-1 pl-1">
+              <span className="font-by-hk text-[9px] text-[#A88874] font-light -mt-1 pl-0.5">
                 BY HK
               </span>
             </div>

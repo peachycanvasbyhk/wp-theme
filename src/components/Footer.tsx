@@ -109,7 +109,12 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a href="#collection" className="hover:text-[#E8A08A] transition-colors">
-                  3D Textured Impasto & Wave Relief
+                  3D Botanical Magnolia &amp; Leaf Reliefs
+                </a>
+              </li>
+              <li>
+                <a href="#collection" className="hover:text-[#E8A08A] transition-colors">
+                  Sculpted Impasto &amp; Coastal Waves
                 </a>
               </li>
               <li>
@@ -119,12 +124,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a href="#collection" className="hover:text-[#E8A08A] transition-colors">
-                  Liquid Geode & Quartz Art Resin
-                </a>
-              </li>
-              <li>
-                <a href="#collection" className="hover:text-[#E8A08A] transition-colors">
-                  Minimalist Architectural Plaster
+                  Minimalist Architectural Plasters
                 </a>
               </li>
             </ul>

@@ -8,7 +8,6 @@ import { WallVisualizer } from './components/WallVisualizer';
 import { CustomStudio } from './components/CustomStudio';
 import { ArtAdvisorModal } from './components/ArtAdvisorModal';
 import { SocialStudioReels } from './components/SocialStudioReels';
-import { AtelierStory } from './components/AtelierStory';
 import { CollectorReviews } from './components/CollectorReviews';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -16,7 +15,7 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { Footer } from './components/Footer';
 import { PRODUCTS, FRAME_OPTIONS } from './data/products';
 import { Product, Currency, CartItem, ArtCategory, FrameOption, CustomCommissionState } from './types';
-import { MessageCircle, Sparkles, Compass, Check, Search, Eye, Frame } from 'lucide-react';
+import { MessageCircle, Sparkles, Check, Search, Eye, Frame } from 'lucide-react';
 import { PeachyWPProduct } from './utils/assets';
 import {
   STUDIO_WALL_THEMES,
@@ -246,28 +245,25 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      {/* Interactive Texture Reveal: Work-in-Progress vs Completed Masterpiece */}
-      <TextureReveal />
-
       {/* Curated Gallery Section */}
-      <section id="collection" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section id="collection" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         
         {/* Section Heading & Category Filter Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-[#D9B8A0]/60">
-          <div className="space-y-2">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 pb-6 border-b border-[#D9B8A0]/60">
+          <div className="space-y-1.5">
             <div className="text-xs uppercase tracking-[0.25em] font-semibold text-[#E8A08A]">
-              Original Studio Works
+              Original Studio Works · {products.length} Verified Pieces
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12]">
               The Curated Collection
             </h2>
             <p className="text-xs sm:text-sm text-[#3D2B22]/75 font-light">
-              Each piece is individually textured and painted by hand on museum-grade canvas.
+              Every piece is individually textured and painted by hand on 380 GSM canvas, shown in uniform thin gallery frames.
             </p>
           </div>
 
           {/* Right Action: Filter Tabs + Advisor Button */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 self-start md:self-end">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 self-start lg:self-end">
             <button
               onClick={() => setIsArtAdvisorOpen(true)}
               className="px-3.5 py-2 bg-[#F5E6D8] hover:bg-[#E8A08A]/20 text-[#2B1A12] border border-[#D9B8A0] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -282,9 +278,8 @@ export default function App() {
                 { id: 'all', label: 'All Works' },
                 { id: 'calligraphy', label: '24K Calligraphy' },
                 { id: 'botanical', label: '3D Botanical Florals' },
-                { id: 'textured', label: '3D Plaster & Arches' },
-                { id: 'portraits', label: 'Custom Portraits' },
-                { id: 'resin', label: 'Fluid Resin' },
+                { id: 'textured', label: '3D Plaster & Oceans' },
+                { id: 'portraits', label: 'Oil Portraits' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -454,48 +449,17 @@ export default function App() {
 
       </section>
 
+      {/* Interactive Texture Reveal & Bespoke Craft Split */}
+      <TextureReveal
+        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
+        onOpenVisualizer={() => {
+          setVisualizerProduct(products[0]);
+          setIsVisualizerOpen(true);
+        }}
+      />
+
       {/* Behind the Easel: Social Studio Reels Section */}
       <SocialStudioReels />
-
-      {/* Interactive Feature Banner: Commission Your Custom Piece */}
-      <section className="bg-[#2B1A12] text-white py-16 px-4 sm:px-6 lg:px-8 border-y-2 border-[#C9A86A]/40">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-          <div className="space-y-2">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#C9A86A] font-semibold flex items-center justify-center md:justify-start gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#C9A86A]" />
-              <span>Bespoke Commission Atelier</span>
-            </div>
-            <h3 className="font-serif text-2xl sm:text-3xl font-normal text-white">
-              Have a Specific Wall Dimension or Color Palette in Mind?
-            </h3>
-            <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl">
-              Collaborate directly with artist HK. Send us your interior photos, select your gold leaf embellishments, and receive an authentic tailored physical canvas built exclusively for your home.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <button
-              onClick={() => setIsCustomStudioOpen(true)}
-              className="px-6 py-3.5 bg-[#E8A08A] hover:bg-[#F2B59A] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-md"
-            >
-              Configure Custom Canvas
-            </button>
-            <button
-              onClick={() => {
-                setVisualizerProduct(products[0]);
-                setIsVisualizerOpen(true);
-              }}
-              className="px-6 py-3.5 bg-[#F5E6D8] hover:bg-white text-[#2B1A12] text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Compass className="w-4 h-4 text-[#E8A08A]" />
-              <span>Launch Wall Simulator</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* The Craft / Atelier Story */}
-      <AtelierStory />
 
       {/* Collector Experiences / Reviews */}
       <CollectorReviews />

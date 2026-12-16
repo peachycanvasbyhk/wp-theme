@@ -17,8 +17,8 @@ const REELS: ReelCard[] = [
   {
     id: 'reel-1',
     title: 'Gilding 24K Italian Gold Leaf',
-    caption: 'Delicate hand-application of genuine 24-karat gold leaf flakes onto the sculpted Thuluth calligraphy script. The shimmer under studio spotlights is unmatched ✨ #IslamicCalligraphy #PeachyCanvas',
-    coverImage: '/src/assets/images/art_calligraphy_gold_leaf_1793871165429.jpg',
+    caption: 'Delicate hand-application of genuine 24-karat gold leaf flakes onto sculpted Thuluth calligraphy script. Unmatched shimmer under studio light.',
+    coverImage: '/assets/clean/pc-ayatul-kursi-gold.jpg',
     views: '48.2K',
     likes: '4,890',
     duration: '0:34',
