@@ -1,6 +1,6 @@
 export type Currency = 'PKR' | 'USD';
 
-export type ArtCategory = 'all' | 'calligraphy' | 'botanical' | 'textured' | 'portraits' | 'resin';
+export type ArtCategory = 'all' | 'calligraphy' | 'botanical' | 'textured';
 
 export interface Product {
   id: string;
@@ -30,6 +30,7 @@ export interface Product {
 export interface FrameOption {
   id: string;
   name: string;
+  shortName: string;
   priceAddonPKR: number;
   priceAddonUSD: number;
   colorHex: string;

@@ -127,7 +127,7 @@ export const TextureReveal: React.FC<TextureRevealProps> = ({
                 style={{ clipPath: `inset(0 0 0 ${sliderPos}%)` }}
               >
                 <img
-                  src={resolveAssetUrl('/assets/clean/pc-ayatul-kursi-gold.jpg')}
+                  src={resolveAssetUrl('/assets/clean/pc-usri-yusra-obsidian.jpg')}
                   alt="Completed 24K gold leaf calligraphy masterpiece"
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"

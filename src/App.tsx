@@ -15,13 +15,16 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { Footer } from './components/Footer';
 import { PRODUCTS, FRAME_OPTIONS } from './data/products';
 import { Product, Currency, CartItem, ArtCategory, FrameOption, CustomCommissionState } from './types';
-import { MessageCircle, Sparkles, Check, Search, Eye, Frame } from 'lucide-react';
+import { MessageCircle, Sparkles, Check, Search, Eye, Frame, Box, Layers, ZoomIn } from 'lucide-react';
 import { PeachyWPProduct } from './utils/assets';
 import {
   STUDIO_WALL_THEMES,
   THIN_FRAME_THEMES,
+  FRAME_PROFILE_SIZES,
   StudioWallThemeId,
   ThinFrameThemeId,
+  FrameProfileSizeId,
+  CardViewModeId,
 } from './constants/galleryStyles';
 
 function getInitialProducts(): Product[] {
@@ -29,7 +32,7 @@ function getInitialProducts(): Product[] {
     const wpProducts: Product[] = window.PEACHY_WP_DATA.products.map((wp: PeachyWPProduct) => ({
       id: wp.id,
       title: wp.title,
-      category: wp.category || 'textured',
+      category: (wp.category === 'portraits' || wp.category === 'resin' ? 'textured' : wp.category) || 'textured',
       categoryLabel: wp.categoryLabel || 'Original Canvas Art',
       pricePKR: wp.pricePKR || 24000,
       priceUSD: wp.priceUSD || Math.max(50, Math.round((wp.pricePKR || 24000) / 278)),
@@ -37,7 +40,7 @@ function getInitialProducts(): Product[] {
       description: wp.description || 'Handcrafted original canvas art by Peachy Canvas by HK.',
       story: wp.story || wp.description || 'Crafted in our studio atelier using archival pigments and museum-grade canvas.',
       materials: wp.materials?.length ? wp.materials : ['380 GSM Belgian linen canvas', 'Archival sealing varnish'],
-      image: wp.image || '/assets/clean/pc-ayatul-kursi-gold.jpg',
+      image: wp.image || '/assets/clean/pc-usri-yusra-obsidian.jpg',
       inStock: wp.inStock !== false,
       leadTime: wp.leadTime || '5–7 business days',
       rating: wp.rating || 4.95,
@@ -50,7 +53,6 @@ function getInitialProducts(): Product[] {
         { label: 'Monumental Collector', dimensions: '48" x 60"', priceMultiplier: 1.75 },
       ],
     }));
-    // Show WooCommerce products first, followed by curated showcase works if fewer than 6 products exist
     return wpProducts.length >= 4 ? wpProducts : [...wpProducts, ...PRODUCTS];
   }
   return PRODUCTS;
@@ -74,9 +76,10 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
   const [studioWall, setStudioWall] = useState<StudioWallThemeId>('linen');
-  const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('gold');
-  
-  // Modals & Drawers
+  const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('24k-gold');
+  const [frameProfile, setFrameProfile] = useState<FrameProfileSizeId>('slim');
+  const [cardViewMode, setCardViewMode] = useState<CardViewModeId>('front');
+
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isVisualizerOpen, setIsVisualizerOpen] = useState(false);
@@ -85,8 +88,6 @@ export default function App() {
   const [isArtAdvisorOpen, setIsArtAdvisorOpen] = useState(false);
   const [isTrackingOpen, setIsTrackingOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  
-  // Feedback Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -99,9 +100,7 @@ export default function App() {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   const handleAddToCart = (
@@ -155,8 +154,8 @@ export default function App() {
   };
 
   const handleQuickAdd = (product: Product) => {
-    const defaultSize = product.availableSizes[0];
-    const defaultFrame = FRAME_OPTIONS[0];
+    const defaultSize = product.availableSizes[1] || product.availableSizes[0];
+    const defaultFrame = FRAME_OPTIONS.find((f) => f.id === thinFrame) || FRAME_OPTIONS[0];
     handleAddToCart(product, defaultSize.label, defaultSize.dimensions, defaultFrame, 1);
   };
 
@@ -184,7 +183,7 @@ export default function App() {
     setIsCartOpen(true);
   };
 
-  const handleCommissionSubmitted = (details: CustomCommissionState, estimatedPrice: number) => {
+  const handleCommissionSubmitted = (_details: CustomCommissionState, _estimatedPrice: number) => {
     showToast(`Custom commission request saved! HK will message you on WhatsApp.`);
   };
 
@@ -193,7 +192,6 @@ export default function App() {
     showToast(`Order #${orderId} confirmed successfully!`);
   };
 
-  // Filtered products
   const filteredProducts = products.filter((item) => {
     const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
     const matchesSearch =
@@ -204,10 +202,16 @@ export default function App() {
     return matchesCategory && matchesSearch;
   });
 
+  const categoryCounts = {
+    all: products.length,
+    calligraphy: products.filter((p) => p.category === 'calligraphy').length,
+    botanical: products.filter((p) => p.category === 'botanical').length,
+    textured: products.filter((p) => p.category === 'textured').length,
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F2EDE7] text-[#3D2B22] selection:bg-[#E8A08A] selection:text-white">
       
-      {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-24 right-4 z-50 bg-[#2B1A12] text-white text-xs px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-300 border border-[#C9A86A]">
           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -215,7 +219,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navbar with Official Logo & Allura script */}
       <Navbar
         currency={currency}
         onCurrencyToggle={setCurrency}
@@ -229,7 +232,6 @@ export default function App() {
         onOpenTracking={() => setIsTrackingOpen(true)}
       />
 
-      {/* Hero Section */}
       <Hero
         currency={currency}
         onExploreGallery={() => {
@@ -248,21 +250,20 @@ export default function App() {
       {/* Curated Gallery Section */}
       <section id="collection" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         
-        {/* Section Heading & Category Filter Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 pb-6 border-b border-[#D9B8A0]/60">
+        {/* Section Heading & Category Filters */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7 pb-6 border-b border-[#D9B8A0]/60">
           <div className="space-y-1.5">
             <div className="text-xs uppercase tracking-[0.25em] font-semibold text-[#E8A08A]">
-              Original Studio Works · {products.length} Verified Pieces
+              Single Borderless Atelier Works · {products.length} Originals
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12]">
-              The Curated Collection
+              The Curated Gallery &amp; Frame Studio
             </h2>
-            <p className="text-xs sm:text-sm text-[#3D2B22]/75 font-light">
-              Every piece is individually textured and painted by hand on 380 GSM canvas, shown in uniform thin gallery frames.
+            <p className="text-xs sm:text-sm text-[#3D2B22]/75 font-light max-w-2xl">
+              Every piece is presented cleanly on a uniform studio stage—switch frame colors, molding widths, wall paints, and 3D viewing angles across the entire collection live.
             </p>
           </div>
 
-          {/* Right Action: Filter Tabs + Advisor Button */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 self-start lg:self-end">
             <button
               onClick={() => setIsArtAdvisorOpen(true)}
@@ -272,14 +273,12 @@ export default function App() {
               <span>Space Matcher Quiz</span>
             </button>
 
-            {/* Interactive Filter Segmented Controls */}
             <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F5E6D8] rounded-xl border border-[#D9B8A0]/60">
               {[
-                { id: 'all', label: 'All Works' },
-                { id: 'calligraphy', label: '24K Calligraphy' },
-                { id: 'botanical', label: '3D Botanical Florals' },
-                { id: 'textured', label: '3D Plaster & Oceans' },
-                { id: 'portraits', label: 'Oil Portraits' },
+                { id: 'all', label: `All Works (${categoryCounts.all})` },
+                { id: 'calligraphy', label: `24K Calligraphy (${categoryCounts.calligraphy})` },
+                { id: 'botanical', label: `3D Botanical (${categoryCounts.botanical})` },
+                { id: 'textured', label: `Plaster & Oceans (${categoryCounts.textured})` },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -300,8 +299,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Search Bar, Studio Wall/Frame Preview Controls & Counter */}
-        <div className="mb-8 space-y-4">
+        {/* Unified Search + Global Frame Color / Size / Wall / View Switcher Bar */}
+        <div className="mb-8 space-y-3">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div className="relative max-w-sm w-full">
               <Search className="w-4 h-4 text-[#A88874] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -312,12 +311,34 @@ export default function App() {
                   setSearchQuery(e.target.value);
                   setVisibleCount(12);
                 }}
-                placeholder="Search by verse, floral, wave, or style..."
+                placeholder="Search by verse, floral, ocean, arch..."
                 className="w-full pl-9 pr-4 py-2.5 bg-white border border-[#D9B8A0] rounded-xl text-xs text-[#2B1A12] focus:outline-none focus:ring-1 focus:ring-[#2B1A12]"
               />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Multi-Perspective Card Angle Switcher */}
+              <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D9B8A0]">
+                {[
+                  { id: 'front', label: 'Front', Icon: Eye },
+                  { id: 'perspective', label: '3D Side', Icon: Box },
+                  { id: 'detail', label: 'Texture', Icon: ZoomIn },
+                ].map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    onClick={() => setCardViewMode(id as CardViewModeId)}
+                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                      cardViewMode === id
+                        ? 'bg-[#2B1A12] text-white'
+                        : 'text-[#3D2B22] hover:bg-[#F5E6D8]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+
               <button
                 onClick={() => {
                   setVisualizerProduct(filteredProducts[0] || products[0]);
@@ -326,66 +347,88 @@ export default function App() {
                 className="text-xs text-[#2B1A12] hover:text-black font-semibold flex items-center gap-1.5 px-3.5 py-2 bg-[#F5E6D8] border border-[#D9B8A0] rounded-xl cursor-pointer hover:bg-[#E8A08A]/20 transition-colors"
               >
                 <Eye className="w-3.5 h-3.5 text-[#E8A08A]" />
-                <span>Preview Gallery on Room Walls</span>
+                <span>Room Wall Simulator</span>
               </button>
 
               <span className="text-xs text-[#3D2B22]/70 tabular-nums">
                 Showing <span className="font-bold text-[#2B1A12]">{Math.min(visibleCount, filteredProducts.length)}</span> of{' '}
-                <span className="font-bold text-[#2B1A12]">{filteredProducts.length}</span> pieces
+                <span className="font-bold text-[#2B1A12]">{filteredProducts.length}</span>
               </span>
             </div>
           </div>
 
-          {/* Live Multi-Background Wall & Thin Frame Selector across entire catalog */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white/80 rounded-xl border border-[#D9B8A0]/70">
-            <div className="flex flex-wrap items-center gap-2.5">
+          {/* Live Studio Frame Color + Frame Size + Wall Tone Controls Bar */}
+          <div className="bg-white/90 rounded-2xl border border-[#D9B8A0]/70 px-4 py-3 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+            {/* Frame Color */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2B1A12] flex items-center gap-1">
+                <Frame className="w-3.5 h-3.5 text-[#C9A86A]" />
+                <span>Frame Color:</span>
+              </span>
+              <div className="flex flex-wrap items-center gap-1">
+                {THIN_FRAME_THEMES.map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setThinFrame(f.id)}
+                    title={f.label}
+                    className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
+                      thinFrame === f.id
+                        ? 'border-[#2B1A12] bg-[#2B1A12] text-white shadow-xs'
+                        : 'border-[#D9B8A0]/60 bg-[#FAF7F2] text-[#3D2B22] hover:bg-white'
+                    }`}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
+                      style={{ backgroundColor: f.swatchHex }}
+                    />
+                    <span>{f.shortLabel}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Frame Width / Size */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2B1A12] flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-[#E8A08A]" />
+                <span>Frame Size:</span>
+              </span>
+              <div className="flex flex-wrap items-center gap-1">
+                {FRAME_PROFILE_SIZES.map((prof) => (
+                  <button
+                    key={prof.id}
+                    onClick={() => setFrameProfile(prof.id)}
+                    className={`px-2 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
+                      frameProfile === prof.id
+                        ? 'border-[#2B1A12] bg-[#2B1A12] text-white shadow-xs'
+                        : 'border-[#D9B8A0]/60 bg-[#FAF7F2] text-[#3D2B22] hover:bg-white'
+                    }`}
+                  >
+                    {prof.widthMetric}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Wall Tone */}
+            <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#2B1A12]">
-                Wall Background:
+                Wall:
               </span>
               <div className="flex items-center gap-1.5">
                 {STUDIO_WALL_THEMES.map((theme) => (
                   <button
                     key={theme.id}
                     onClick={() => setStudioWall(theme.id)}
-                    title={`Preview all cards on ${theme.label}`}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
+                    title={theme.label}
+                    className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
                       studioWall === theme.id
-                        ? 'border-[#2B1A12] bg-[#2B1A12] text-white shadow-xs'
-                        : 'border-[#D9B8A0]/70 bg-[#F5E6D8]/60 text-[#3D2B22] hover:bg-white'
+                        ? 'ring-2 ring-[#2B1A12] ring-offset-1 scale-115 border-[#2B1A12]'
+                        : 'border-[#D9B8A0] hover:scale-105'
                     }`}
-                  >
-                    <span
-                      className="w-3 h-3 rounded-full border border-black/20 shrink-0"
-                      style={{ backgroundColor: theme.swatchHex }}
-                    />
-                    <span className="hidden md:inline">{theme.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2B1A12] flex items-center gap-1">
-                <Frame className="w-3.5 h-3.5 text-[#C9A86A]" />
-                <span>Thin Frame:</span>
-              </span>
-              <div className="flex items-center gap-1.5">
-                {THIN_FRAME_THEMES.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setThinFrame(f.id)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
-                      thinFrame === f.id
-                        ? 'border-[#2B1A12] bg-[#2B1A12] text-white shadow-xs'
-                        : 'border-[#D9B8A0]/70 bg-[#F5E6D8]/60 text-[#3D2B22] hover:bg-white'
-                    }`}
-                  >
-                    <span
-                      className="w-3 h-3 rounded-full border border-black/20 shrink-0"
-                      style={{ backgroundColor: f.swatchHex }}
-                    />
-                    <span>{f.label.replace('Thin ', '')}</span>
-                  </button>
+                    style={{ backgroundColor: theme.swatchHex }}
+                    aria-label={theme.label}
+                  />
                 ))}
               </div>
             </div>
@@ -418,6 +461,8 @@ export default function App() {
                   currency={currency}
                   studioWall={studioWall}
                   thinFrame={thinFrame}
+                  frameProfile={frameProfile}
+                  viewMode={cardViewMode}
                   onOpenDetail={setSelectedProduct}
                   onOpenVisualizer={(prod) => {
                     setVisualizerProduct(prod);
@@ -446,10 +491,8 @@ export default function App() {
             )}
           </div>
         )}
-
       </section>
 
-      {/* Interactive Texture Reveal & Bespoke Craft Split */}
       <TextureReveal
         onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
         onOpenVisualizer={() => {
@@ -458,13 +501,9 @@ export default function App() {
         }}
       />
 
-      {/* Behind the Easel: Social Studio Reels Section */}
       <SocialStudioReels />
-
-      {/* Collector Experiences / Reviews */}
       <CollectorReviews />
 
-      {/* Footer */}
       <Footer
         onOpenVisualizer={() => {
           setVisualizerProduct(products[0]);
@@ -474,7 +513,6 @@ export default function App() {
         onOpenTracking={() => setIsTrackingOpen(true)}
       />
 
-      {/* Floating WhatsApp Concierge Button */}
       <a
         href="https://wa.me/923000000000?text=Hello%20Peachy%20Canvas%20by%20HK!%20I%20would%20like%20to%20consult%20with%20the%20artist."
         target="_blank"
@@ -489,13 +527,14 @@ export default function App() {
         </span>
       </a>
 
-      {/* Modals & Slide-Overs */}
       <ProductDetailModal
-        key={selectedProduct?.id || 'detail-modal'}
+        key={`${selectedProduct?.id || 'detail'}-${thinFrame}-${frameProfile}`}
         product={selectedProduct}
         currency={currency}
         isOpen={Boolean(selectedProduct)}
         initialWallTheme={studioWall}
+        initialFrameId={thinFrame}
+        initialProfileId={frameProfile}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
         onOpenVisualizer={(prod) => {
@@ -554,7 +593,6 @@ export default function App() {
         isOpen={isTrackingOpen}
         onClose={() => setIsTrackingOpen(false)}
       />
-
     </div>
   );
 }

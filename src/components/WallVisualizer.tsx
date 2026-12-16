@@ -18,6 +18,11 @@ import {
 import { Product, Currency, FrameOption } from '../types';
 import { FRAME_OPTIONS } from '../data/products';
 import { resolveAssetUrl } from '../utils/assets';
+import {
+  FRAME_PROFILE_SIZES,
+  FrameProfileSizeId,
+  getFrameProfileSize,
+} from '../constants/galleryStyles';
 
 interface WallVisualizerProps {
   products: Product[];
@@ -77,9 +82,9 @@ const PRESET_ROOMS = [
 
 const CANVAS_SIZES = [
   { label: 'Medium (24" x 32")', scale: 0.68, multiplier: 0.8 },
-  { label: 'Gallery (30" x 40")', scale: 0.84, multiplier: 1.0 },
-  { label: 'Grand (36" x 48")', scale: 1.02, multiplier: 1.35 },
-  { label: 'Monumental (48" x 72")', scale: 1.22, multiplier: 1.7 },
+  { label: 'Gallery (30" x 40")', scale: 0.86, multiplier: 1.0 },
+  { label: 'Grand (36" x 48")', scale: 1.05, multiplier: 1.35 },
+  { label: 'Monumental (48" x 72")', scale: 1.24, multiplier: 1.7 },
 ];
 
 export const WallVisualizer: React.FC<WallVisualizerProps> = ({
@@ -97,11 +102,10 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
 
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(1);
   const [selectedFrame, setSelectedFrame] = useState<FrameOption>(FRAME_OPTIONS[0]);
+  const [frameProfileId, setFrameProfileId] = useState<FrameProfileSizeId>('slim');
   const [orientation, setOrientation] = useState<FrameOrientation>('auto');
-  const [showMat, setShowMat] = useState(true);
   const [lightingMode, setLightingMode] = useState<'daylight' | 'spotlight' | 'evening'>('daylight');
 
-  // Interactive artwork placement (X, Y percentage on the wall)
   const [artworkPos, setArtworkPos] = useState({ x: PRESET_ROOMS[0].defaultX, y: PRESET_ROOMS[0].defaultY });
   const isDragging = useRef(false);
   const wallContainerRef = useRef<HTMLDivElement>(null);
@@ -121,6 +125,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
   if (!isOpen) return null;
 
   const currentSize = CANVAS_SIZES[selectedSizeIndex];
+  const profileStyle = getFrameProfileSize(frameProfileId);
   const basePrice = currency === 'PKR' ? selectedProduct.pricePKR : selectedProduct.priceUSD;
   const frameAddon = currency === 'PKR' ? selectedFrame.priceAddonPKR : selectedFrame.priceAddonUSD;
   const totalPrice = Math.round(basePrice * currentSize.multiplier + frameAddon);
@@ -128,12 +133,13 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
   const activeWallImage = customRoomUrl || resolveAssetUrl(PRESET_ROOMS[activeRoomIndex].image);
   const activeArtworkImage = customArtworkUrl || resolveAssetUrl(selectedProduct.image);
   const isFrameless = selectedFrame.id === 'frameless-wrap';
+  const framePad = isFrameless ? 0 : profileStyle.cardPaddingPx;
+  const matPad = profileStyle.id === 'gallery-mat' ? 10 : 0;
 
   const handleRoomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setCustomRoomUrl(url);
+      setCustomRoomUrl(URL.createObjectURL(file));
       setArtworkPos({ x: 50, y: 38 });
     }
   };
@@ -141,8 +147,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
   const handleArtworkUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setCustomArtworkUrl(url);
+      setCustomArtworkUrl(URL.createObjectURL(file));
     }
   };
 
@@ -171,7 +176,6 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
     }
   };
 
-  // Explicit frame orientation footprint styling
   const orientationContainerClass =
     orientation === 'vertical'
       ? 'w-[180px] sm:w-[225px] aspect-[3/4]'
@@ -190,12 +194,12 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
           <div>
             <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#E8A08A] font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-[#C9A86A]" />
-              <span>Interactive Wall Placement Studio</span>
+              <span>Room &amp; Frame Placement Studio</span>
               <span aria-hidden="true">·</span>
-              <span>Vertical, Horizontal &amp; Custom Rooms</span>
+              <span>Frame Color · Profile Width · Custom Room Photo</span>
             </div>
             <h2 className="font-serif text-xl sm:text-2xl font-normal text-[#2B1A12]">
-              Place Clean Framed Art on Empty Interior Walls
+              Preview Single Canvas &amp; Frame on Interior Walls
             </h2>
           </div>
 
@@ -211,14 +215,13 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
         {/* Studio Body Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-y-auto">
           
-          {/* Main Visualizer Stage (Left 8 cols) */}
-          <div 
+          {/* Main Visualizer Stage */}
+          <div
             ref={wallContainerRef}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            className="lg:col-span-8 relative bg-stone-900 flex items-center justify-center min-h-[430px] sm:min-h-[510px] lg:min-h-[610px] overflow-hidden select-none cursor-default"
+            className="lg:col-span-8 relative bg-stone-900 flex items-center justify-center min-h-[430px] sm:min-h-[510px] lg:min-h-[620px] overflow-hidden select-none cursor-default"
           >
-            {/* Background Room Image (Blank-wall architectural presets or user upload) */}
             <img
               src={activeWallImage}
               alt="Room interior wall"
@@ -226,7 +229,6 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
               referrerPolicy="no-referrer"
             />
 
-            {/* Ambient Lighting Shader */}
             <div
               className={`absolute inset-0 pointer-events-none transition-all duration-500 ${
                 lightingMode === 'spotlight'
@@ -237,7 +239,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
               }`}
             />
 
-            {/* Interactive Draggable Razor-Thin Framed Artwork */}
+            {/* Draggable Custom Framed Artwork */}
             <div
               onPointerDown={handlePointerDown}
               className="absolute z-20 cursor-grab active:cursor-grabbing transition-transform duration-75 select-none"
@@ -246,9 +248,8 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                 top: `${artworkPos.y}%`,
                 transform: `translate(-50%, -50%) scale(${currentSize.scale})`,
               }}
-              title="Click and drag anywhere on the blank wall"
+              title="Drag artwork to position on wall"
             >
-              {/* Razor-Thin Outer Architectural Frame */}
               <div
                 className="relative transition-all duration-200"
                 style={{
@@ -256,18 +257,17 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                     lightingMode === 'evening'
                       ? '0 28px 55px -12px rgba(0,0,0,0.88), 0 0 38px rgba(201,168,106,0.24)'
                       : '0 24px 44px -12px rgba(24,14,10,0.52), 0 8px 16px -4px rgba(24,14,10,0.28)',
-                  padding: isFrameless ? '0px' : '5px',
+                  padding: `${framePad}px`,
                   backgroundColor: isFrameless ? 'transparent' : selectedFrame.colorHex,
-                  border: isFrameless ? 'none' : `1px solid ${selectedFrame.borderColor}`,
+                  border: isFrameless ? '1px solid rgba(43,26,18,0.12)' : `1px solid ${selectedFrame.borderColor}`,
                 }}
               >
-                {/* Framed Canvas / Optional Museum Mat Interior */}
                 <div
-                  className={`relative overflow-hidden flex items-center justify-center ${orientationContainerClass} ${
-                    orientation !== 'auto' && showMat
-                      ? 'bg-[#FAF7F2] p-3 shadow-inner ring-1 ring-black/10'
-                      : 'bg-[#F6F1EA] ring-1 ring-black/15'
-                  }`}
+                  className={`relative overflow-hidden flex items-center justify-center ${orientationContainerClass}`}
+                  style={{
+                    padding: `${matPad}px`,
+                    backgroundColor: matPad > 0 || !isFrameless ? '#FAF7F2' : 'transparent',
+                  }}
                 >
                   <img
                     src={activeArtworkImage}
@@ -275,14 +275,13 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                     className={`pointer-events-none ${
                       orientation === 'auto'
                         ? 'block w-auto h-auto max-w-[230px] max-h-[215px] sm:max-w-[295px] sm:max-h-[275px] object-contain'
-                        : showMat
+                        : matPad > 0
                         ? 'w-full h-full object-contain'
                         : 'w-full h-full object-cover'
                     }`}
                     referrerPolicy="no-referrer"
                   />
 
-                  {/* Subtle surface lighting reflection */}
                   <div
                     className={`absolute inset-0 pointer-events-none ${
                       lightingMode === 'spotlight'
@@ -293,27 +292,25 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                 </div>
               </div>
 
-              {/* Drag Handle Indicator */}
               <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[#2B1A12]/90 text-white text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 opacity-85 hover:opacity-100 shadow-md whitespace-nowrap">
                 <Move className="w-3 h-3 text-[#E8A08A]" />
                 <span>Drag on Wall</span>
               </div>
 
-              {/* Bottom Frame, Orientation & Size Info */}
               <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-[#2B1A12]/95 text-white text-[10px] px-3 py-1 rounded-full whitespace-nowrap shadow-lg flex items-center gap-1.5 border border-[#C9A86A]/40">
-                <span className="capitalize">{orientation === 'auto' ? 'Native Ratio' : orientation}</span>
-                <span className="opacity-40">·</span>
                 <span>{currentSize.label.split(' ')[0]}</span>
                 <span className="opacity-40">·</span>
-                <span className="text-[#E8A08A]">{selectedFrame.name.split(' ')[0]}</span>
+                <span className="text-[#E8A08A]">{selectedFrame.shortName}</span>
+                <span className="opacity-40">·</span>
+                <span>{profileStyle.widthMetric}</span>
               </div>
             </div>
 
-            {/* Top Stage Controls: Lighting Mode + Reset Position */}
+            {/* Stage Top Bar */}
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-auto">
               <div className="bg-white/95 px-3 py-1.5 rounded-xl shadow-md border border-[#D9B8A0]/60 text-xs font-semibold text-[#2B1A12] flex items-center gap-2">
                 <span className="text-[11px] text-[#A88874]">Room:</span>
-                <span>{customRoomUrl ? 'Your Uploaded Room' : PRESET_ROOMS[activeRoomIndex].name}</span>
+                <span>{customRoomUrl ? 'Your Uploaded Photo' : PRESET_ROOMS[activeRoomIndex].name}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -325,54 +322,40 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                     })
                   }
                   className="p-2 bg-white/95 hover:bg-white text-[#2B1A12] rounded-xl shadow-md border border-[#D9B8A0]/60 transition-colors cursor-pointer text-xs flex items-center gap-1"
-                  title="Center artwork on wall"
+                  title="Reset placement"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-[#E8A08A]" />
                   <span className="hidden sm:inline text-[11px] font-medium">Center</span>
                 </button>
 
                 <div className="bg-white/95 rounded-xl p-1 flex items-center gap-1 shadow-md border border-[#D9B8A0]/60">
-                  <button
-                    onClick={() => setLightingMode('daylight')}
-                    className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1 ${
-                      lightingMode === 'daylight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                    }`}
-                    title="Natural Daylight"
-                  >
-                    <Sun className="w-3.5 h-3.5" />
-                    <span className="text-[11px] font-medium hidden sm:inline">Day</span>
-                  </button>
-
-                  <button
-                    onClick={() => setLightingMode('spotlight')}
-                    className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1 ${
-                      lightingMode === 'spotlight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                    }`}
-                    title="Warm Gallery Spotlight"
-                  >
-                    <Lamp className="w-3.5 h-3.5 text-[#C9A86A]" />
-                    <span className="text-[11px] font-medium hidden sm:inline">Spotlight</span>
-                  </button>
-
-                  <button
-                    onClick={() => setLightingMode('evening')}
-                    className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1 ${
-                      lightingMode === 'evening' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                    }`}
-                    title="Evening Ambient"
-                  >
-                    <Moon className="w-3.5 h-3.5" />
-                    <span className="text-[11px] font-medium hidden sm:inline">Evening</span>
-                  </button>
+                  {[
+                    { id: 'daylight', label: 'Day', Icon: Sun },
+                    { id: 'spotlight', label: 'Spot', Icon: Lamp },
+                    { id: 'evening', label: 'Night', Icon: Moon },
+                  ].map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      onClick={() => setLightingMode(id as 'daylight' | 'spotlight' | 'evening')}
+                      className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1 ${
+                        lightingMode === id ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span className="text-[11px] font-medium hidden sm:inline">{label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Stage bottom info bar */}
+            {/* Stage bottom bar */}
             <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-[#2B1A12] bg-white/95 px-4 py-2.5 rounded-xl border border-[#D9B8A0]/60 pointer-events-auto shadow-sm">
-              <div className="truncate max-w-[280px]">
+              <div className="truncate max-w-[300px]">
                 <span className="font-semibold">{selectedProduct.title}</span>
-                <span className="text-[11px] text-[#A88874] block">{selectedFrame.name}</span>
+                <span className="text-[11px] text-[#A88874] block">
+                  {selectedFrame.name} · {profileStyle.label} ({profileStyle.widthMetric})
+                </span>
               </div>
               <span className="tabular-nums font-bold text-sm text-[#2B1A12]">
                 {currency === 'PKR' ? `₨ ${totalPrice.toLocaleString()}` : `$${totalPrice} USD`}
@@ -380,24 +363,19 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
             </div>
           </div>
 
-          {/* Controls Sidebar (Right 4 cols) */}
+          {/* Controls Sidebar */}
           <div className="lg:col-span-4 p-5 sm:p-6 bg-[#F2EDE7] space-y-5 overflow-y-auto">
             
-            {/* 1. BLANK-WALL ROOM BACKGROUND SELECTOR + UPLOAD */}
+            {/* 1. Room Preset + Upload */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
-                  1. Empty-Wall Rooms (6)
+                  1. Room Background
                 </label>
-                <label className="text-xs text-[#E8A08A] hover:text-[#2B1A12] font-semibold transition-colors cursor-pointer flex items-center gap-1">
+                <label className="text-xs text-[#E8A08A] hover:text-[#2B1A12] font-semibold cursor-pointer flex items-center gap-1">
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Room</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleRoomUpload}
-                    className="hidden"
-                  />
+                  <span>Upload Own Room</span>
+                  <input type="file" accept="image/*" onChange={handleRoomUpload} className="hidden" />
                 </label>
               </div>
 
@@ -424,7 +402,7 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
                 <div className="flex items-center justify-between p-2 bg-white rounded-lg border border-[#C9A86A] text-xs">
                   <span className="font-semibold text-emerald-800 flex items-center gap-1">
                     <Check className="w-3.5 h-3.5" />
-                    Using Your Uploaded Room
+                    Using Your Photo
                   </span>
                   <button
                     onClick={() => setCustomRoomUrl(null)}
@@ -436,22 +414,11 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
               )}
             </div>
 
-            {/* 2. FRAME ORIENTATION (VERTICAL VS HORIZONTAL PLACEMENT) */}
+            {/* 2. Frame Orientation */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
-                  2. Frame Orientation
-                </label>
-                {orientation !== 'auto' && (
-                  <button
-                    onClick={() => setShowMat((prev) => !prev)}
-                    className="text-[11px] font-semibold text-[#C9A86A] hover:text-[#2B1A12] cursor-pointer underline underline-offset-2"
-                  >
-                    {showMat ? 'Mat: White Gallery' : 'Mat: Edge Fill'}
-                  </button>
-                )}
-              </div>
-
+              <label className="text-xs font-bold uppercase tracking-wider text-[#2B1A12] block">
+                2. Canvas Orientation
+              </label>
               <div className="grid grid-cols-4 gap-1.5">
                 {[
                   { id: 'auto', label: 'Native', Icon: Maximize2 },
@@ -475,25 +442,20 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
               </div>
             </div>
 
-            {/* 3. CLEAN ARTWORK SELECTION */}
+            {/* 3. Artwork Picker */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
                   3. Select Artwork ({products.length})
                 </label>
-                <label className="text-xs text-[#A88874] hover:text-[#2B1A12] font-medium transition-colors cursor-pointer flex items-center gap-1">
+                <label className="text-xs text-[#A88874] hover:text-[#2B1A12] font-medium cursor-pointer flex items-center gap-1">
                   <Upload className="w-3 h-3" />
                   <span>Upload Art</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleArtworkUpload}
-                    className="hidden"
-                  />
+                  <input type="file" accept="image/*" onChange={handleArtworkUpload} className="hidden" />
                 </label>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 max-h-36 overflow-y-auto p-1.5 bg-white rounded-xl border border-[#D9B8A0]">
+              <div className="grid grid-cols-4 gap-2 max-h-32 overflow-y-auto p-1.5 bg-white rounded-xl border border-[#D9B8A0]">
                 {products.map((item) => (
                   <button
                     key={item.id}
@@ -514,47 +476,61 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
               </div>
             </div>
 
-            {/* 4. THIN FRAME PROFILE SELECTION */}
+            {/* 4. Frame Color Swatches */}
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
-                4. Thin Frame Profile
+                4. Frame Color — <span className="text-[#E8A08A] normal-case">{selectedFrame.name}</span>
               </label>
-              <div className="space-y-1.5">
-                {FRAME_OPTIONS.map((frame) => {
-                  const addonFormatted = currency === 'PKR' 
-                    ? frame.priceAddonPKR > 0 ? `+₨ ${frame.priceAddonPKR.toLocaleString()}` : 'Included'
-                    : frame.priceAddonUSD > 0 ? `+$${frame.priceAddonUSD}` : 'Included';
-                  
-                  return (
-                    <button
-                      key={frame.id}
-                      onClick={() => setSelectedFrame(frame)}
-                      className={`w-full text-left p-2 rounded-lg border text-xs transition-all flex items-center justify-between cursor-pointer ${
-                        selectedFrame.id === frame.id
-                          ? 'border-[#2B1A12] bg-white ring-1 ring-[#2B1A12] shadow-xs'
-                          : 'border-[#D9B8A0] bg-[#FAF8F5] hover:bg-white text-[#3D2B22]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span 
-                          className="w-4 h-4 rounded-full border border-black/20 shrink-0" 
-                          style={{ backgroundColor: frame.colorHex }}
-                        />
-                        <span className="font-semibold text-[#2B1A12] truncate">{frame.name}</span>
-                      </div>
-                      <span className="tabular-nums text-stone-500 shrink-0 font-medium">{addonFormatted}</span>
-                    </button>
-                  );
-                })}
+              <div className="grid grid-cols-4 gap-1.5">
+                {FRAME_OPTIONS.map((frame) => (
+                  <button
+                    key={frame.id}
+                    onClick={() => setSelectedFrame(frame)}
+                    className={`p-1.5 rounded-lg border text-[10px] font-semibold flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                      selectedFrame.id === frame.id
+                        ? 'border-[#2B1A12] bg-white ring-1 ring-[#2B1A12] shadow-xs'
+                        : 'border-[#D9B8A0] bg-[#FAF8F5] hover:bg-white text-[#3D2B22]'
+                    }`}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full border border-black/20 shrink-0"
+                      style={{ backgroundColor: frame.colorHex }}
+                    />
+                    <span className="truncate w-full text-center">{frame.shortName}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* 5. CANVAS DIMENSIONS */}
+            {/* 5. Frame Profile Thickness */}
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
-                5. Canvas Dimensions
+                5. Frame Size / Thickness
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
+                {FRAME_PROFILE_SIZES.map((prof) => (
+                  <button
+                    key={prof.id}
+                    onClick={() => setFrameProfileId(prof.id)}
+                    className={`p-2 rounded-lg border text-left text-xs transition-all cursor-pointer ${
+                      frameProfileId === prof.id
+                        ? 'border-[#2B1A12] bg-[#2B1A12] text-white font-semibold'
+                        : 'border-[#D9B8A0] bg-white text-[#3D2B22] hover:border-[#2B1A12]'
+                    }`}
+                  >
+                    <div>{prof.label}</div>
+                    <div className="text-[10px] opacity-80">{prof.widthMetric}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 6. Canvas Scale */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1A12]">
+                6. Artwork Scale on Wall
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
                 {CANVAS_SIZES.map((size, idx) => (
                   <button
                     key={size.label}
@@ -583,13 +559,17 @@ export const WallVisualizer: React.FC<WallVisualizerProps> = ({
 
               <button
                 onClick={() => {
-                  onSelectForPurchase(selectedProduct, currentSize.label, selectedFrame);
+                  const combinedFrame: FrameOption = {
+                    ...selectedFrame,
+                    name: `${selectedFrame.name} (${profileStyle.label})`,
+                  };
+                  onSelectForPurchase(selectedProduct, currentSize.label, combinedFrame);
                   onClose();
                 }}
                 className="w-full py-3.5 bg-[#E8A08A] hover:bg-[#F2B59A] text-white rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Order This Configuration</span>
+                <span>Order With This Frame</span>
               </button>
             </div>
           </div>

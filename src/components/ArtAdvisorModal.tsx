@@ -29,9 +29,9 @@ export const ArtAdvisorModal: React.FC<ArtAdvisorModalProps> = ({
   const getRecommendedProduct = (): { product: Product; reason: string; recommendedSize: string } => {
     if (selectedAesthetic === 'spiritual') {
       return {
-        product: PRODUCTS.find((p) => p.id === 'pc-ayatul-kursi-gold') || PRODUCTS[0],
+        product: PRODUCTS.find((p) => p.id === 'pc-usri-yusra-obsidian') || PRODUCTS[0],
         reason: 'Selected for its profound spiritual serenity and authentic 24K gold leaf illumination that elevates sacred family spaces.',
-        recommendedSize: selectedWallScale === 'grand' ? '36" x 48"' : '30" x 40"',
+        recommendedSize: selectedWallScale === 'grand' ? '36" x 54"' : '30" x 48"',
       };
     }
     if (selectedAesthetic === 'earthy') {
@@ -43,9 +43,9 @@ export const ArtAdvisorModal: React.FC<ArtAdvisorModalProps> = ({
     }
     if (selectedAesthetic === 'portrait') {
       return {
-        product: PRODUCTS.find((p) => p.id === 'pc-bespoke-oil-portrait') || PRODUCTS[0],
-        reason: 'Selected for its intimate sentimental depth and museum-grade hand-painted impressionism crafted from your photograph.',
-        recommendedSize: '24" x 36"',
+        product: PRODUCTS.find((p) => p.id === 'pc-allahumma-barik-olive-relief') || PRODUCTS[0],
+        reason: 'Selected as an heirloom home-blessing masterpiece pairing sacred script with a sculpted olive branch relief.',
+        recommendedSize: '30" x 48"',
       };
     }
     return {

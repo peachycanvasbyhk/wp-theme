@@ -5,11 +5,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, RotateCcw, Sun, Lamp, Moon, Eye, Layers } from 'lucide-react';
 import { Product, Currency } from '../types';
 import { resolveAssetUrl } from '../utils/assets';
+import { FrameProfileSizeId, FRAME_PROFILE_SIZES, getFrameProfileSize } from '../constants/galleryStyles';
 
 export interface WebGLShowcaseItem {
   product: Product;
   shortLabel: string;
 }
+
+export type LightingMoodId = 'daylight' | 'spotlight' | 'evening';
 
 interface WebGLAtelierStageProps {
   items: WebGLShowcaseItem[];
@@ -17,21 +20,24 @@ interface WebGLAtelierStageProps {
   onSelectIndex: (idx: number) => void;
   onInspectProduct: (product: Product) => void;
   onOpenVisualizer: (product: Product) => void;
+  onLightingChange?: (mood: LightingMoodId) => void;
   currency: Currency;
   fullBleedHero?: boolean;
 }
 
-type FrameFinishId = 'gold' | 'obsidian' | 'oak' | 'wrap';
-type LightingMoodId = 'daylight' | 'spotlight' | 'evening';
+type FrameFinishId = 'gold' | 'obsidian' | 'oak' | 'walnut' | 'peach' | 'ivory' | 'wrap';
 type CameraPresetId = 'gallery' | 'relief' | 'macro';
 
 const FRAME_PRESETS: Record<
   FrameFinishId,
   { label: string; color: number; metalness: number; roughness: number; swatch: string }
 > = {
-  gold: { label: '24K Gold', color: 0xc9a86a, metalness: 0.92, roughness: 0.18, swatch: '#C9A86A' },
-  obsidian: { label: 'Obsidian', color: 0x241711, metalness: 0.14, roughness: 0.56, swatch: '#2B1A12' },
-  oak: { label: 'Nordic Oak', color: 0xd4b499, metalness: 0.04, roughness: 0.68, swatch: '#D4B499' },
+  gold: { label: '24K Gold', color: 0xc9a86a, metalness: 0.9, roughness: 0.18, swatch: '#C9A86A' },
+  obsidian: { label: 'Black', color: 0x221712, metalness: 0.16, roughness: 0.54, swatch: '#221712' },
+  oak: { label: 'Oak', color: 0xd5b596, metalness: 0.04, roughness: 0.68, swatch: '#D5B596' },
+  walnut: { label: 'Walnut', color: 0x593a27, metalness: 0.06, roughness: 0.62, swatch: '#593A27' },
+  peach: { label: 'Peach Gold', color: 0xd98f79, metalness: 0.72, roughness: 0.25, swatch: '#D98F79' },
+  ivory: { label: 'Ivory', color: 0xf3ece2, metalness: 0.02, roughness: 0.72, swatch: '#F3ECE2' },
   wrap: { label: 'Canvas Wrap', color: 0xf4eee6, metalness: 0.0, roughness: 0.86, swatch: '#F4EEE6' },
 };
 
@@ -52,6 +58,34 @@ const LIGHTING_PRESETS: Record<
     exposure: number;
   }
 > = {
+  daylight: {
+    label: 'Daylight',
+    bgHex: 0xefe8de,
+    wallHex: 0xf3ece2,
+    floorHex: 0xe3d8ca,
+    keyColor: 0xfff4e6,
+    keyIntensity: 2.35,
+    spotIntensity: 2.2,
+    hemiSky: 0xffffff,
+    hemiGround: 0xd1bfaa,
+    hemiIntensity: 1.18,
+    coneOpacity: 0.04,
+    exposure: 1.04,
+  },
+  spotlight: {
+    label: 'Spotlight',
+    bgHex: 0x2d211a,
+    wallHex: 0x3b2c23,
+    floorHex: 0x241a15,
+    keyColor: 0xffe4bd,
+    keyIntensity: 2.1,
+    spotIntensity: 4.5,
+    hemiSky: 0x9c8777,
+    hemiGround: 0x34251c,
+    hemiIntensity: 0.86,
+    coneOpacity: 0.13,
+    exposure: 1.08,
+  },
   evening: {
     label: 'Atelier Noir',
     bgHex: 0x1e1510,
@@ -66,43 +100,14 @@ const LIGHTING_PRESETS: Record<
     coneOpacity: 0.16,
     exposure: 1.05,
   },
-  spotlight: {
-    label: 'Spotlight',
-    bgHex: 0x2d211a,
-    wallHex: 0x3b2c23,
-    floorHex: 0x241a15,
-    keyColor: 0xffe4bd,
-    keyIntensity: 2.1,
-    spotIntensity: 4.2,
-    hemiSky: 0x9c8777,
-    hemiGround: 0x34251c,
-    hemiIntensity: 0.85,
-    coneOpacity: 0.12,
-    exposure: 1.08,
-  },
-  daylight: {
-    label: 'Daylight',
-    bgHex: 0xdfd5c9,
-    wallHex: 0xe6ddd1,
-    floorHex: 0xd6cabd,
-    keyColor: 0xfff5e8,
-    keyIntensity: 2.2,
-    spotIntensity: 1.8,
-    hemiSky: 0xf7f2eb,
-    hemiGround: 0xc5b29e,
-    hemiIntensity: 1.05,
-    coneOpacity: 0.04,
-    exposure: 1.04,
-  },
 };
 
 const CAMERA_PRESETS: Record<CameraPresetId, { label: string; pos: [number, number, number]; target: [number, number, number] }> = {
-  gallery: { label: 'Exhibition', pos: [0.1, 1.85, 5.15], target: [0, 1.72, 0] },
-  relief: { label: '3D Angle', pos: [2.45, 2.02, 4.15], target: [0, 1.72, 0] },
-  macro: { label: 'Brush Detail', pos: [-1.0, 1.82, 2.55], target: [0, 1.74, 0.08] },
+  gallery: { label: 'Exhibition', pos: [0.08, 1.84, 3.92], target: [0, 1.72, 0] },
+  relief: { label: '3D Angle', pos: [2.05, 1.96, 3.35], target: [0, 1.72, 0] },
+  macro: { label: 'Brush Detail', pos: [-0.82, 1.8, 2.22], target: [0, 1.74, 0.06] },
 };
 
-// Pre-allocated scratch helpers outside loop (zero GC in tick)
 const _vTargetPos = new THREE.Vector3();
 const _vTargetLook = new THREE.Vector3();
 const _rayMouse = new THREE.Vector2();
@@ -145,9 +150,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(128, 128, 14, 128, 128, 128);
-    grad.addColorStop(0, 'rgba(10, 6, 4, 0.62)');
-    grad.addColorStop(0.55, 'rgba(10, 6, 4, 0.24)');
-    grad.addColorStop(1, 'rgba(10, 6, 4, 0)');
+    grad.addColorStop(0, 'rgba(26, 16, 10, 0.42)');
+    grad.addColorStop(0.55, 'rgba(26, 16, 10, 0.16)');
+    grad.addColorStop(1, 'rgba(26, 16, 10, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -160,12 +165,14 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   onSelectIndex,
   onInspectProduct,
   onOpenVisualizer,
+  onLightingChange,
   currency,
   fullBleedHero = true,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [frameFinish, setFrameFinish] = useState<FrameFinishId>('gold');
-  const [lightingMood, setLightingMood] = useState<LightingMoodId>('evening');
+  const [profileSize, setProfileSize] = useState<FrameProfileSizeId>('classic');
+  const [lightingMood, setLightingMood] = useState<LightingMoodId>('daylight');
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('gallery');
   const [explodedView, setExplodedView] = useState(false);
   const [dockExpanded, setDockExpanded] = useState(true);
@@ -174,6 +181,7 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   const stateRef = useRef({
     activeIndex,
     frameFinish,
+    profileSize,
     lightingMood,
     cameraPreset,
     explodedView,
@@ -186,7 +194,7 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
 
   const sceneApiRef = useRef<{
     updateArtwork: (idx: number) => void;
-    updateFrame: (finish: FrameFinishId) => void;
+    updateFrame: (finish: FrameFinishId, profile: FrameProfileSizeId) => void;
     updateLighting: (mood: LightingMoodId) => void;
     moveToPreset: () => void;
   } | null>(null);
@@ -198,13 +206,15 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
 
   useEffect(() => {
     stateRef.current.frameFinish = frameFinish;
-    sceneApiRef.current?.updateFrame(frameFinish);
-  }, [frameFinish]);
+    stateRef.current.profileSize = profileSize;
+    sceneApiRef.current?.updateFrame(frameFinish, profileSize);
+  }, [frameFinish, profileSize]);
 
   useEffect(() => {
     stateRef.current.lightingMood = lightingMood;
     sceneApiRef.current?.updateLighting(lightingMood);
-  }, [lightingMood]);
+    onLightingChange?.(lightingMood);
+  }, [lightingMood, onLightingChange]);
 
   useEffect(() => {
     stateRef.current.cameraPreset = cameraPreset;
@@ -215,24 +225,46 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     stateRef.current.explodedView = explodedView;
   }, [explodedView]);
 
+  const [pointerTilt, setPointerTilt] = useState({ x: 0, y: 0 });
+
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
+    const webglProbe = (() => {
       try {
-        const probe = document.createElement('canvas').getContext('webgl2');
-        if (!probe) return true;
-        const ext = probe.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
-        const gpu = String(probe.getParameter(param) || '');
-        probe.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        const probeCanvas = document.createElement('canvas');
+        const gl = (probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl')) as
+          | WebGLRenderingContext
+          | WebGL2RenderingContext
+          | null;
+        if (!gl) {
+          return { supported: false, isSoftware: true };
+        }
+        let gpu = '';
+        try {
+          const ext = gl.getExtension('WEBGL_debug_renderer_info');
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+          gpu = String(gl.getParameter(param) || '');
+        } catch {
+          gpu = '';
+        }
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return {
+          supported: true,
+          isSoftware: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+        };
       } catch {
-        return true;
+        return { supported: false, isSoftware: true };
       }
     })();
 
+    if (!webglProbe.supported) {
+      setWebglFailed(true);
+      return;
+    }
+
+    const isSoftwareGl = webglProbe.isSoftware;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -246,7 +278,7 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
 
     const width = container.clientWidth || 1200;
     const height = container.clientHeight || 660;
-    const initialMood = LIGHTING_PRESETS.evening;
+    const initialMood = LIGHTING_PRESETS.daylight;
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -262,28 +294,25 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       e.preventDefault();
       setWebglFailed(true);
     };
-    const onContextRestored = () => {
-      setWebglFailed(false);
-    };
+    const onContextRestored = () => setWebglFailed(false);
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(initialMood.bgHex);
-    scene.fog = new THREE.FogExp2(initialMood.bgHex, 0.042);
+    scene.fog = new THREE.FogExp2(initialMood.bgHex, 0.032);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
     camera.position.set(...CAMERA_PRESETS.gallery.pos);
 
     const applyCameraCompositionOffset = (w: number, h: number) => {
       if (fullBleedHero && w >= 1024) {
-        // Shift vanishing point horizontally into right 62% of viewport so left text block has pure studio room
-        camera.setViewOffset(w, h, -Math.round(w * 0.175), 0, w, h);
+        camera.setViewOffset(w, h, -Math.round(w * 0.19), 0, w, h);
       } else {
         camera.clearViewOffset();
       }
@@ -297,15 +326,14 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.enableZoom = false; // Prevent capturing wheel scroll inside full-bleed page hero
-    controls.minDistance = 2.0;
-    controls.maxDistance = 7.4;
+    controls.enableZoom = false;
+    controls.minDistance = 1.9;
+    controls.maxDistance = 6.5;
     controls.minPolarAngle = Math.PI * 0.25;
     controls.maxPolarAngle = Math.PI * 0.56;
     controls.minAzimuthAngle = -Math.PI * 0.36;
     controls.maxAzimuthAngle = Math.PI * 0.36;
 
-    // 1. Three-Point Warm/Cool Exhibition Lighting Rig
     const hemiLight = new THREE.HemisphereLight(
       initialMood.hemiSky,
       initialMood.hemiGround,
@@ -329,22 +357,21 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const gallerySpot = new THREE.SpotLight(0xffe1b0, initialMood.spotIntensity, 15, Math.PI / 5, 0.55, 1.4);
+    const gallerySpot = new THREE.SpotLight(0xffe6bd, initialMood.spotIntensity, 15, Math.PI / 5, 0.55, 1.4);
     gallerySpot.position.set(0, 4.9, 2.4);
     gallerySpot.target.position.set(0, 1.75, 0);
     scene.add(gallerySpot.target);
     scene.add(gallerySpot);
 
-    const rimLight = new THREE.DirectionalLight(0xe8a08a, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xe8a08a, 0.85);
     rimLight.position.set(-4.2, 3.3, -3.5);
     scene.add(rimLight);
 
-    // 2. Architectural Limestone Floor, Brass Inlays & Fluted Gallery Pilasters
     const wallBump = createPlasterBumpTexture();
     const floorMat = new THREE.MeshStandardMaterial({
       color: initialMood.floorHex,
       roughness: 0.72,
-      metalness: 0.06,
+      metalness: 0.05,
       bumpMap: wallBump,
       bumpScale: 0.004,
     });
@@ -372,7 +399,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       anisotropy: 0.85,
     });
 
-    // Fluted architectural colonnade pilasters framing the exhibition gallery
     const pilasterGeo = new THREE.BoxGeometry(0.28, 6.2, 0.16);
     [-4.8, -3.6, -1.65, 1.65, 3.6, 4.8].forEach((px) => {
       const col = new THREE.Mesh(pilasterGeo, wallMat);
@@ -382,28 +408,24 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       scene.add(col);
     });
 
-    // Sleek brass exhibition picture rail & floor inlay ring
     const pictureRail = new THREE.Mesh(new THREE.BoxGeometry(14, 0.035, 0.08), brassTrimMat);
     pictureRail.position.set(0, 3.72, -1.68);
     scene.add(pictureRail);
 
-    const floorRingGeo = new THREE.RingGeometry(1.18, 1.21, 64);
-    const floorRing = new THREE.Mesh(floorRingGeo, brassTrimMat);
+    const floorRing = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.21, 64), brassTrimMat);
     floorRing.rotation.x = -Math.PI / 2;
     floorRing.position.set(0, 0.012, 0.02);
     scene.add(floorRing);
 
-    // Soft radial contact shadow under central pedestal
     const shadowTex = createContactShadowTexture();
     const contactPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(4.2, 2.5),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.58 })
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.5 })
     );
     contactPlane.rotation.x = -Math.PI / 2;
     contactPlane.position.set(0, 0.018, 0.02);
     scene.add(contactPlane);
 
-    // Volumetric Overhead Gallery Light Cone (Custom GLSL ShaderMaterial with soft radial/vertical falloff)
     const beamUniforms = {
       uColor: { value: new THREE.Color(0xffe0ad) },
       uOpacity: { value: initialMood.coneOpacity },
@@ -436,11 +458,10 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     beamCone.position.set(0, 2.75, 0.15);
     scene.add(beamCone);
 
-    // 3. Stepped Architectural Travertine Pedestal (grounded flush at y = 0)
     const plinthGroup = new THREE.Group();
     const plinthStoneMat = new THREE.MeshStandardMaterial({
-      color: 0xf4eee6,
-      roughness: 0.76,
+      color: 0xf7f2ea,
+      roughness: 0.72,
       metalness: 0.02,
       bumpMap: wallBump,
       bumpScale: 0.005,
@@ -469,7 +490,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     plinthGroup.add(pinLeft, pinRight);
     scene.add(plinthGroup);
 
-    // 4. Composite Multi-Part Hero Framed Canvas Assembly (with Exploded Layer Animation!)
     const heroFrameGroup = new THREE.Group();
     heroFrameGroup.position.set(0, 1.78, 0.02);
     scene.add(heroFrameGroup);
@@ -481,27 +501,24 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       anisotropy: 0.85,
     });
     const chassisMat = new THREE.MeshStandardMaterial({ color: 0x3b261a, roughness: 0.75, metalness: 0.05 });
-    const shadowGapMat = new THREE.MeshStandardMaterial({ color: 0x160e0a, roughness: 0.9, metalness: 0.0 });
+    const shadowGapMat = new THREE.MeshStandardMaterial({ color: 0xFAF6F0, roughness: 0.9, metalness: 0.0 });
     const canvasSurfaceMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.66,
-      metalness: 0.05,
+      roughness: 0.64,
+      metalness: 0.04,
       bumpMap: wallBump,
       bumpScale: 0.014,
     });
 
-    // Layer 1: Kiln-dried Pinewood Stretcher Chassis
     const backingMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.044), chassisMat);
     backingMesh.position.z = -0.028;
     backingMesh.castShadow = true;
     heroFrameGroup.add(backingMesh);
 
-    // Layer 2: Floater Shadow-Gap Backing
     const gapRecessMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.02), shadowGapMat);
     gapRecessMesh.position.z = 0.002;
     heroFrameGroup.add(gapRecessMesh);
 
-    // Layer 3: Sculpted Belgian Linen & Gold Leaf Painting Surface
     const artPlaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), canvasSurfaceMat);
     artPlaneMesh.position.z = 0.024;
     artPlaneMesh.castShadow = true;
@@ -510,7 +527,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     artPlaneMesh.userData = { role: 'hero-center' };
     heroFrameGroup.add(artPlaneMesh);
 
-    // Layer 4: 4-Rail Mitered Outer Thin Metallic/Oak Frame
     const railGroup = new THREE.Group();
     heroFrameGroup.add(railGroup);
     const railTop = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), frameMaterial);
@@ -522,26 +538,27 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       railGroup.add(m);
     });
 
-    function layoutHeroCanvas(aspect: number, isWrap: boolean) {
+    function layoutHeroCanvas(aspect: number, isWrap: boolean, profId: FrameProfileSizeId) {
+      const prof = getFrameProfileSize(profId);
       const clampedAspect = Math.max(0.66, Math.min(1.65, aspect));
-      const baseHeight = clampedAspect >= 1.15 ? 1.56 : 1.88;
+      const baseHeight = clampedAspect >= 1.15 ? 1.56 : 1.92;
       const w = baseHeight * clampedAspect;
       const h = baseHeight;
-      const thickness = isWrap ? 0.0 : 0.035;
-      const depth = 0.072;
+      const thickness = isWrap ? 0.0 : prof.webglThickness;
+      const matGap = prof.id === 'gallery-mat' ? 0.08 : 0.012;
+      const depth = isWrap ? 0.05 : 0.068 + thickness * 0.45;
 
       backingMesh.scale.set(w, h, 1);
-      gapRecessMesh.scale.set(w + 0.02, h + 0.02, 1);
+      gapRecessMesh.scale.set(w + matGap * 2, h + matGap * 2, 1);
       artPlaneMesh.scale.set(w, h, 1);
 
-      heroFrameGroup.position.y = 0.88 + (h + thickness * 2) * 0.5;
+      heroFrameGroup.position.y = 0.88 + (h + (thickness + matGap) * 2) * 0.5;
 
       const showRails = !isWrap;
       railGroup.visible = showRails;
       if (showRails) {
-        const gap = 0.012;
-        const outerW = w + gap * 2 + thickness * 2;
-        const outerH = h + gap * 2 + thickness * 2;
+        const outerW = w + matGap * 2 + thickness * 2;
+        const outerH = h + matGap * 2 + thickness * 2;
         railTop.scale.set(outerW, thickness, depth);
         railTop.position.set(0, outerH / 2 - thickness / 2, 0.008);
 
@@ -556,7 +573,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       }
     }
 
-    // 5. Flanking Interactive Side Showcase Wings (clickable via Raycaster!)
     const wingEntries: {
       group: THREE.Group;
       artMesh: THREE.Mesh;
@@ -565,8 +581,8 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     }[] = [];
 
     const wingPositions: [number, number, number, number][] = [
-      [-2.65, 1.86, -0.82, 0.3],
-      [2.65, 1.86, -0.82, -0.3],
+      [-2.35, 1.84, -0.78, 0.3],
+      [2.35, 1.84, -0.78, -0.3],
     ];
 
     const loader = new THREE.TextureLoader();
@@ -604,7 +620,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       wingEntries.push({ group: wg, artMesh: wPlane, mat: wMat, itemIndex: targetIdx });
     });
 
-    // 6. Sculpted Calligraphic Gold Leaf Ribbons framing alcove
     const curveLeft = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-4.5, 0.35, -1.55),
       new THREE.Vector3(-3.8, 1.65, -1.38),
@@ -622,11 +637,10 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       new THREE.Mesh(new THREE.TubeGeometry(curveRight, 48, 0.014, 10, false), brassTrimMat)
     );
 
-    // 7. InstancedMesh 24K Floating Gold Leaf Flakes (42 delicate motes)
     const moteCount = 42;
-    const moteGeo = new THREE.PlaneGeometry(0.032, 0.022);
+    const moteGeo = new THREE.PlaneGeometry(0.03, 0.02);
     const moteMat = new THREE.MeshStandardMaterial({
-      color: 0xe3ba6e,
+      color: 0xdab265,
       metalness: 0.92,
       roughness: 0.18,
       side: THREE.DoubleSide,
@@ -634,9 +648,9 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     const moteInstanced = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
     moteInstanced.frustumCulled = false;
     const moteSeeds = Array.from({ length: moteCount }, (_, i) => ({
-      x: (((i * 73) % 100) / 100) * 6.8 - 3.4,
+      x: (((i * 73) % 100) / 100) * 6.4 - 3.2,
       y: 0.75 + (((i * 37) % 100) / 100) * 2.8,
-      z: -1.1 + (((i * 53) % 100) / 100) * 2.4,
+      z: -1.1 + (((i * 53) % 100) / 100) * 2.2,
       speed: 0.32 + (i % 6) * 0.11,
       phase: i * 0.65,
     }));
@@ -650,7 +664,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     moteInstanced.computeBoundingSphere();
     scene.add(moteInstanced);
 
-    // Texture loader with SRGBColorSpace + max anisotropy
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const texCache = new Map<string, THREE.Texture>();
 
@@ -658,13 +671,14 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       const item = items[idx] || items[0];
       const url = resolveAssetUrl(item.product.image);
       const isWrap = stateRef.current.frameFinish === 'wrap';
+      const profId = stateRef.current.profileSize;
 
       const onTexReady = (tex: THREE.Texture) => {
         const img = tex.image as { width?: number; height?: number } | undefined;
         const aspect = img && img.width && img.height ? img.width / img.height : 0.85;
         canvasSurfaceMat.map = tex;
         canvasSurfaceMat.needsUpdate = true;
-        layoutHeroCanvas(aspect, isWrap);
+        layoutHeroCanvas(aspect, isWrap, profId);
       };
 
       const cached = texCache.get(url);
@@ -703,7 +717,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       });
     }
 
-    // Raycaster & subtle mouse parallax
     const raycaster = new THREE.Raycaster();
     raycaster.layers.set(1);
     let pointerDownXY = { x: 0, y: 0 };
@@ -752,7 +765,11 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
     const clock = new THREE.Clock();
 
     function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
+      const gl = renderer.getContext() as WebGL2RenderingContext | null;
+      if (!gl || typeof gl.fenceSync !== 'function') {
+        frameId = window.setTimeout(cb, 80);
+        return;
+      }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
@@ -778,14 +795,12 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Gentle breathing + responsive cursor parallax on hero frame
       const targetParallaxRotY =
         Math.sin(elapsed * 0.45) * 0.025 + (!isOrbitDragging ? stateRef.current.pointerNdcX * 0.045 : 0);
       const targetParallaxRotX = !isOrbitDragging ? -stateRef.current.pointerNdcY * 0.02 : 0;
       heroFrameGroup.rotation.y = THREE.MathUtils.damp(heroFrameGroup.rotation.y, targetParallaxRotY, 4.0, dt);
       heroFrameGroup.rotation.x = THREE.MathUtils.damp(heroFrameGroup.rotation.x, targetParallaxRotX, 4.0, dt);
 
-      // Exploded 3D Layer Separation (smooth damped slide along Z!)
       const targetExplode = stateRef.current.explodedView ? 1.0 : 0.0;
       explodeFactor = THREE.MathUtils.damp(explodeFactor, targetExplode, 6.0, dt);
       backingMesh.position.z = -0.028 - explodeFactor * 0.34;
@@ -793,7 +808,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       artPlaneMesh.position.z = 0.024 + explodeFactor * 0.12;
       railGroup.position.z = explodeFactor * 0.38;
 
-      // Floating 24K gold leaf dust motes
       for (let i = 0; i < moteCount; i++) {
         const s = moteSeeds[i];
         dummy.position.set(
@@ -807,7 +821,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
       }
       moteInstanced.instanceMatrix.needsUpdate = true;
 
-      // Damped camera preset transitions
       if (stateRef.current.transitionActive) {
         const preset = CAMERA_PRESETS[stateRef.current.cameraPreset];
         _vTargetPos.set(...preset.pos);
@@ -820,7 +833,6 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
         }
       }
 
-      // Damped lighting, wall, floor & beam transition
       const lFactor = 1 - Math.exp(-4.5 * dt);
       _colorTarget.setHex(lightTarget.bgHex);
       _wallColorTarget.setHex(lightTarget.wallHex);
@@ -908,36 +920,193 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
   }, [fullBleedHero]);
 
   const currentItem = items[activeIndex] || items[0];
+  const leftWingItem = items[(activeIndex + 1) % items.length] || currentItem;
+  const rightWingItem = items[(activeIndex + 2) % items.length] || currentItem;
   const price = currency === 'PKR' ? currentItem.product.pricePKR : currentItem.product.priceUSD;
 
-  if (webglFailed) {
-    return (
-      <div className="relative w-full h-full min-h-[520px] bg-[#1E1510] flex items-center justify-center p-8">
-        <div
-          onClick={() => onInspectProduct(currentItem.product)}
-          className="cursor-pointer p-1.5 bg-[#C9A86A] shadow-2xl max-h-full max-w-full"
-        >
-          <img
-            src={resolveAssetUrl(currentItem.product.image)}
-            alt={currentItem.product.title}
-            className="max-h-[420px] w-auto object-contain bg-[#FAF7F2] p-1"
-            referrerPolicy="no-referrer"
-          />
-        </div>
-      </div>
-    );
-  }
+  const activeFramePreset = FRAME_PRESETS[frameFinish];
+  const activeProfile = getFrameProfileSize(profileSize);
+  const framePx =
+    frameFinish === 'wrap'
+      ? 0
+      : activeProfile.id === 'slim'
+      ? 7
+      : activeProfile.id === 'statement'
+      ? 16
+      : 11;
+
+  const stageBgClass =
+    lightingMood === 'daylight'
+      ? 'bg-gradient-to-b from-[#F4EFE7] via-[#EFE8DE] to-[#E2D6C7]'
+      : lightingMood === 'spotlight'
+      ? 'bg-gradient-to-b from-[#3A2B22] via-[#2D211A] to-[#211812]'
+      : 'bg-gradient-to-b from-[#251A14] via-[#1E1510] to-[#140E0A]';
+
+  const fallbackRotateY =
+    (cameraPreset === 'relief' ? -18 : cameraPreset === 'macro' ? 7 : explodedView ? -20 : -4) +
+    pointerTilt.x * 7;
+  const fallbackRotateX = (cameraPreset === 'relief' || explodedView ? 5 : 1) + pointerTilt.y * -4;
+  const fallbackScale = cameraPreset === 'macro' ? 1.18 : 1;
 
   return (
-    <div className="relative w-full h-full min-h-[520px] select-none bg-[#1E1510]">
-      {/* Dedicated Isolated WebGL Canvas Mount */}
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+    <div
+      className={`relative w-full h-full min-h-[520px] select-none overflow-hidden transition-colors duration-500 ${stageBgClass}`}
+      onPointerMove={(e) => {
+        if (!webglFailed) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+        setPointerTilt({ x: nx, y: ny });
+      }}
+      onPointerLeave={() => {
+        if (webglFailed) setPointerTilt({ x: 0, y: 0 });
+      }}
+    >
+      {webglFailed ? (
+        <div
+          className={`w-full h-full flex items-center justify-center relative pb-20 ${
+            fullBleedHero ? 'lg:pl-[38%] lg:pr-8' : 'px-6'
+          }`}
+        >
+          {/* Architectural ambient gallery wall pilasters & spotlight glow */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                lightingMood === 'daylight'
+                  ? 'radial-gradient(circle at 68% 35%, rgba(255,250,242,0.85) 0%, rgba(239,232,222,0) 62%)'
+                  : 'radial-gradient(circle at 68% 28%, rgba(255,220,170,0.22) 0%, rgba(30,21,16,0) 60%)',
+            }}
+          />
 
-      {/* Top-Right Compact Artwork Exhibition Plaque (No backdrop-blur over WebGL) */}
+          {/* Side Wing Canvases (clickable) */}
+          <div className="hidden xl:flex items-center justify-center gap-10 relative z-10 w-full max-w-4xl">
+            <button
+              type="button"
+              onClick={() => onSelectIndex((activeIndex + 1) % items.length)}
+              title={`Switch to ${leftWingItem.product.title}`}
+              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-80 hover:opacity-100 shrink-0"
+              style={{ transform: 'perspective(1100px) rotateY(16deg) translateY(10px)' }}
+            >
+              <div
+                className="p-2 shadow-xl transition-colors"
+                style={{
+                  backgroundColor: activeFramePreset.swatch,
+                  borderRadius: '2px',
+                }}
+              >
+                <img
+                  src={resolveAssetUrl(leftWingItem.product.image)}
+                  alt={leftWingItem.product.title}
+                  className="w-28 h-36 object-cover bg-[#FAF7F2]"
+                />
+              </div>
+            </button>
+
+            {/* Primary Centerpiece Exhibition Canvas on Plinth */}
+            <div className="relative flex flex-col items-center">
+              <div
+                onClick={() => onInspectProduct(currentItem.product)}
+                className="cursor-pointer transition-all duration-500 ease-out"
+                style={{
+                  perspective: '1400px',
+                  transform: `perspective(1400px) rotateY(${fallbackRotateY}deg) rotateX(${fallbackRotateX}deg) scale(${fallbackScale})`,
+                  transformStyle: 'preserve-3d',
+                }}
+              >
+                {/* Backing layer (separates in Explode 3D) */}
+                <div
+                  className="relative p-1.5 transition-all duration-500"
+                  style={{
+                    backgroundColor: activeFramePreset.swatch,
+                    padding: `${framePx}px`,
+                    boxShadow: explodedView
+                      ? '-18px 28px 42px rgba(26, 16, 10, 0.34)'
+                      : '0 26px 48px -12px rgba(26, 16, 10, 0.32)',
+                    transform: explodedView ? 'translateZ(26px)' : 'translateZ(0px)',
+                  }}
+                >
+                  <div
+                    className="bg-[#FAF6F0] transition-all duration-500"
+                    style={{
+                      padding: activeProfile.id === 'gallery-mat' ? '14px' : '4px',
+                    }}
+                  >
+                    <img
+                      src={resolveAssetUrl(currentItem.product.image)}
+                      alt={currentItem.product.title}
+                      className="max-h-[320px] sm:max-h-[360px] w-auto object-contain block"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Stone Exhibition Plinth */}
+              <div className="mt-4 w-56 h-3 rounded-sm bg-[#C9A86A]/70 shadow-sm" />
+              <div className="w-64 h-6 bg-[#E6DCD0] border-t border-[#C9A86A]/45 shadow-lg rounded-b-sm" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectIndex((activeIndex + 2) % items.length)}
+              title={`Switch to ${rightWingItem.product.title}`}
+              className="group cursor-pointer transition-transform duration-500 hover:scale-105 opacity-80 hover:opacity-100 shrink-0"
+              style={{ transform: 'perspective(1100px) rotateY(-16deg) translateY(10px)' }}
+            >
+              <div
+                className="p-2 shadow-xl transition-colors"
+                style={{
+                  backgroundColor: activeFramePreset.swatch,
+                  borderRadius: '2px',
+                }}
+              >
+                <img
+                  src={resolveAssetUrl(rightWingItem.product.image)}
+                  alt={rightWingItem.product.title}
+                  className="w-28 h-36 object-cover bg-[#FAF7F2]"
+                />
+              </div>
+            </button>
+          </div>
+
+          {/* Compact Mobile/Tablet Fallback View (below xl) */}
+          <div className="flex xl:hidden flex-col items-center relative z-10">
+            <div
+              onClick={() => onInspectProduct(currentItem.product)}
+              className="cursor-pointer transition-all duration-500"
+              style={{
+                transform: `perspective(1200px) rotateY(${fallbackRotateY}deg) rotateX(${fallbackRotateX}deg) scale(${fallbackScale})`,
+              }}
+            >
+              <div
+                className="shadow-2xl transition-all duration-300"
+                style={{
+                  backgroundColor: activeFramePreset.swatch,
+                  padding: `${framePx}px`,
+                }}
+              >
+                <div className="bg-[#FAF6F0] p-1">
+                  <img
+                    src={resolveAssetUrl(currentItem.product.image)}
+                    alt={currentItem.product.title}
+                    className="max-h-[300px] sm:max-h-[350px] w-auto object-contain block"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 w-48 h-2.5 bg-[#C9A86A]/70 rounded-sm" />
+          </div>
+        </div>
+      ) : (
+        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+      )}
+
+      {/* Top-Right Compact Artwork Exhibition Plaque */}
       <div className="hidden md:flex absolute top-5 right-6 z-20 items-start gap-2.5 pointer-events-none">
         <div
           onClick={() => onInspectProduct(currentItem.product)}
-          className="pointer-events-auto cursor-pointer bg-[#FAF7F2]/95 border border-[#C9A86A]/60 rounded-xl px-3.5 py-2 shadow-lg max-w-[260px] hover:bg-white transition-colors"
+          className="pointer-events-auto cursor-pointer bg-[#FAF7F2]/95 border border-[#C9A86A]/65 rounded-xl px-3.5 py-2.5 shadow-lg max-w-[270px] hover:bg-white transition-colors"
         >
           <div className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A]">
             3D Exhibit · Drag to Orbit
@@ -956,36 +1125,34 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
 
         <button
           onClick={() => onOpenVisualizer(currentItem.product)}
-          className="pointer-events-auto px-3 py-2 bg-[#2B1A12] hover:bg-[#3D2B22] text-white text-xs font-semibold rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 border border-[#C9A86A]/50"
-          title="Place this painting on empty room walls"
+          className="pointer-events-auto px-3.5 py-2.5 bg-[#2B1A12] hover:bg-[#3D2B22] text-white text-xs font-semibold rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 border border-[#C9A86A]/50"
+          title="Place this painting on your own room wall"
         >
           <Eye className="w-3.5 h-3.5 text-[#E8A08A]" />
-          <span>Wall Room View</span>
+          <span>Try on Your Wall</span>
         </button>
       </div>
 
-      {/* Unified Collapsible Bottom Studio Control Dock (Zero Viewport Occlusion) */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(95%,920px)] flex flex-col items-center pointer-events-none z-20">
+      {/* Collapsible Bottom 3D Studio Control Dock */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(96%,980px)] flex flex-col items-center pointer-events-none z-20">
         <button
           onClick={() => setDockExpanded((prev) => !prev)}
           className="pointer-events-auto mb-1.5 px-3 py-1 bg-[#2B1A12] text-[#F5E6D8] hover:text-white text-[10px] font-semibold uppercase tracking-wider rounded-full shadow-md flex items-center gap-1 cursor-pointer border border-[#C9A86A]/55"
         >
           {dockExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-          <span>{dockExpanded ? 'Hide 3D Controls' : '3D Studio Controls'}</span>
+          <span>{dockExpanded ? 'Hide 3D Controls' : '3D Frame & Lighting Studio'}</span>
         </button>
 
         {dockExpanded && (
-          <div className="pointer-events-auto w-full bg-[#FAF7F2]/95 border border-[#C9A86A]/55 rounded-2xl shadow-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            {/* Masterpiece Carousel */}
+          <div className="pointer-events-auto w-full bg-[#FAF7F2]/96 border border-[#C9A86A]/60 rounded-2xl shadow-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            {/* Masterpiece Switcher */}
             <div className="flex items-center gap-1 overflow-x-auto max-w-full">
               {items.map((item, idx) => (
                 <button
                   key={item.product.id}
                   onClick={() => onSelectIndex(idx)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeIndex === idx
-                      ? 'bg-[#2B1A12] text-white'
-                      : 'text-[#3D2B22] hover:bg-[#F5E6D8]'
+                    activeIndex === idx ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:bg-[#F5E6D8]'
                   }`}
                 >
                   {item.shortLabel}
@@ -993,9 +1160,8 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
               ))}
             </div>
 
-            {/* Frame + Exploded Layers + Lighting + Camera */}
+            {/* Frame Color + Frame Size + Explode + Lighting + Camera */}
             <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-              {/* Exploded 3D Layer Inspection */}
               <button
                 onClick={() => setExplodedView((v) => !v)}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
@@ -1003,42 +1169,57 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
                     ? 'bg-[#E8A08A] border-[#E8A08A] text-white'
                     : 'bg-[#F2EDE7] border-[#D9B8A0]/60 text-[#2B1A12] hover:bg-white'
                 }`}
-                title="Separate canvas, shadow-gap, and frame layers in 3D"
               >
                 <Layers className="w-3 h-3" />
-                <span>{explodedView ? 'Assemble 3D' : 'Explode Layers'}</span>
+                <span>{explodedView ? 'Assemble' : 'Explode 3D'}</span>
               </button>
 
-              {/* Thin Frame Swatches */}
+              {/* Frame Color Dots */}
               <div className="flex items-center gap-1 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
                 {(Object.keys(FRAME_PRESETS) as FrameFinishId[]).map((fid) => (
                   <button
                     key={fid}
                     onClick={() => setFrameFinish(fid)}
                     title={FRAME_PRESETS[fid].label}
-                    className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                      frameFinish === fid ? 'bg-white text-[#2B1A12] shadow-xs' : 'text-[#3D2B22]/80 hover:text-[#2B1A12]'
+                    className={`flex items-center gap-1 px-1.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                      frameFinish === fid ? 'bg-white text-[#2B1A12] shadow-xs ring-1 ring-[#2B1A12]/25' : 'text-[#3D2B22]/80 hover:text-[#2B1A12]'
                     }`}
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
                       style={{ backgroundColor: FRAME_PRESETS[fid].swatch }}
                     />
-                    <span className="hidden lg:inline">{FRAME_PRESETS[fid].label}</span>
+                    <span className="hidden xl:inline">{FRAME_PRESETS[fid].label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Frame Size / Thickness */}
+              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
+                {FRAME_PROFILE_SIZES.slice(0, 3).map((prof) => (
+                  <button
+                    key={prof.id}
+                    onClick={() => setProfileSize(prof.id)}
+                    title={`${prof.label} (${prof.widthMetric})`}
+                    className={`px-1.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer whitespace-nowrap ${
+                      profileSize === prof.id ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                    }`}
+                  >
+                    {prof.widthMetric}
                   </button>
                 ))}
               </div>
 
               {/* Lighting Mood */}
-              <div className="flex items-center gap-1 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
+              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
                 <button
-                  onClick={() => setLightingMood('evening')}
-                  title="Atelier Noir & Gold"
+                  onClick={() => setLightingMood('daylight')}
+                  title="Natural Daylight Gallery"
                   className={`p-1.5 rounded-md cursor-pointer ${
-                    lightingMood === 'evening' ? 'bg-[#2B1A12] text-[#E8A08A]' : 'text-[#3D2B22]'
+                    lightingMood === 'daylight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22]'
                   }`}
                 >
-                  <Moon className="w-3.5 h-3.5" />
+                  <Sun className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setLightingMood('spotlight')}
@@ -1050,18 +1231,18 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
                   <Lamp className="w-3.5 h-3.5" />
                 </button>
                 <button
-                  onClick={() => setLightingMood('daylight')}
-                  title="Natural Daylight"
+                  onClick={() => setLightingMood('evening')}
+                  title="Atelier Noir & Gold"
                   className={`p-1.5 rounded-md cursor-pointer ${
-                    lightingMood === 'daylight' ? 'bg-[#2B1A12] text-white' : 'text-[#3D2B22]'
+                    lightingMood === 'evening' ? 'bg-[#2B1A12] text-[#E8A08A]' : 'text-[#3D2B22]'
                   }`}
                 >
-                  <Sun className="w-3.5 h-3.5" />
+                  <Moon className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {/* Camera Angles */}
-              <div className="flex items-center gap-1 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
+              <div className="flex items-center gap-0.5 bg-[#F2EDE7] p-1 rounded-lg border border-[#D9B8A0]/50">
                 {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((cid) => (
                   <button
                     key={cid}
@@ -1079,7 +1260,7 @@ export const WebGLAtelierStage: React.FC<WebGLAtelierStageProps> = ({
                     setCameraPreset('gallery');
                     sceneApiRef.current?.moveToPreset();
                   }}
-                  title="Reset 3D camera"
+                  title="Reset camera"
                   className="p-1 text-[#3D2B22] hover:text-[#2B1A12] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
