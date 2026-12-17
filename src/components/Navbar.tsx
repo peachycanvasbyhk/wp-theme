@@ -89,6 +89,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              onClick={() => scrollToSection('studio-3d')}
+              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
+            >
+              3D Studio
+            </button>
+
+            <button
               onClick={onOpenVisualizer}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
@@ -100,13 +107,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
               Bespoke
-            </button>
-
-            <button
-              onClick={() => scrollToSection('craft')}
-              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
-            >
-              The Craft
             </button>
 
             <button
