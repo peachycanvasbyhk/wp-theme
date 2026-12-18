@@ -293,70 +293,9 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      {/* Interactive Three.js WebGL 3D Spatial Exhibition Section */}
-      <section id="studio-3d" className="py-16 lg:py-20 bg-[#FAF7F2] border-b border-[#D9B8A0]/55">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-[#D9B8A0]/50 pb-5">
-            <div className="space-y-1.5">
-              <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#C9A86A]">
-                Interactive WebGL Atelier · Inspect in 3D Light
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12]">
-                3D Frame &amp; Relief Inspection Stage
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {webglShowcaseItems.map((item, idx) => (
-                <button
-                  key={item.product.id}
-                  onClick={() => setWebglStageIndex(idx)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
-                    webglStageIndex === idx
-                      ? 'bg-[#2B1A12] text-white border-[#2B1A12]'
-                      : 'bg-[#F2EDE7] text-[#3D2B22] border-[#D9B8A0]/60 hover:bg-white'
-                  }`}
-                >
-                  {item.shortLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-3xl overflow-hidden border border-[#D9B8A0]/75 shadow-xl h-[500px] sm:h-[560px]">
-            <WebGLAtelierStage
-              items={webglShowcaseItems}
-              activeIndex={webglStageIndex}
-              onSelectIndex={setWebglStageIndex}
-              onInspectProduct={setSelectedProduct}
-              currency={currency}
-              fullBleedHero={false}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#3D2B22]/75 px-1">
-            <span>
-              Exhibiting:{' '}
-              <strong className="text-[#2B1A12] font-semibold">
-                {webglShowcaseItems[webglStageIndex]?.product.title}
-              </strong>{' '}
-              ({webglShowcaseItems[webglStageIndex]?.product.dimensions})
-            </span>
-            <button
-              onClick={() => {
-                setVisualizerProduct(webglShowcaseItems[webglStageIndex]?.product || products[0]);
-                setIsVisualizerOpen(true);
-              }}
-              className="text-xs font-semibold text-[#2B1A12] hover:text-[#E8A08A] underline underline-offset-4 decoration-[#C9A86A] cursor-pointer"
-            >
-              Place this painting on your own room wall →
-            </button>
-          </div>
-        </div>
-      </section>
-
       {/* Curated Gallery Section */}
-      <section id="collection" className="py-14 sm:py-20 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 w-full">
+      <section id="collection" className="py-16 sm:py-24 bg-[#FAF7F2] w-full border-b border-[#D9B8A0]/55">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Clean Editorial Header + Category Filter Strip */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6 pb-6 border-b border-[#D9B8A0]/60">
           <div className="space-y-1.5">
@@ -575,6 +514,69 @@ export default function App() {
             )}
           </div>
         )}
+        </div>
+      </section>
+
+      {/* Interactive Three.js WebGL 3D Spatial Exhibition Section (Dark Smoked Walnut Spotlight) */}
+      <section id="studio-3d" className="py-16 lg:py-24 bg-[#1B130F] text-[#FAF7F2] border-b border-[#C9A86A]/30">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/12 pb-5">
+            <div className="space-y-1.5">
+              <p className="text-[11px] uppercase tracking-[0.26em] font-medium text-[#C9A86A]">
+                Interactive WebGL Atelier · Inspect in 3D Light
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#FAF7F2]">
+                3D Frame &amp; Relief Inspection Stage
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {webglShowcaseItems.map((item, idx) => (
+                <button
+                  key={item.product.id}
+                  onClick={() => setWebglStageIndex(idx)}
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+                    webglStageIndex === idx
+                      ? 'bg-[#E8A08A] text-[#1A0F0A] border-[#E8A08A]'
+                      : 'bg-white/8 text-[#F5E6D8]/85 border-white/18 hover:bg-white/16 hover:text-white'
+                  }`}
+                >
+                  {item.shortLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl overflow-hidden border border-[#C9A86A]/45 shadow-2xl h-[500px] sm:h-[560px]">
+            <WebGLAtelierStage
+              items={webglShowcaseItems}
+              activeIndex={webglStageIndex}
+              onSelectIndex={setWebglStageIndex}
+              onInspectProduct={setSelectedProduct}
+              currency={currency}
+              fullBleedHero={false}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#F5E6D8]/75 px-1">
+            <span>
+              Exhibiting:{' '}
+              <strong className="text-[#FAF7F2] font-semibold">
+                {webglShowcaseItems[webglStageIndex]?.product.title}
+              </strong>{' '}
+              ({webglShowcaseItems[webglStageIndex]?.product.dimensions})
+            </span>
+            <button
+              onClick={() => {
+                setVisualizerProduct(webglShowcaseItems[webglStageIndex]?.product || products[0]);
+                setIsVisualizerOpen(true);
+              }}
+              className="text-xs font-semibold text-[#C9A86A] hover:text-[#E8A08A] underline underline-offset-4 decoration-[#C9A86A]/65 cursor-pointer"
+            >
+              Place this painting on your own room wall →
+            </button>
+          </div>
+        </div>
       </section>
 
       <TextureReveal
