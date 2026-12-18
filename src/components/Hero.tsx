@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Eye, Box, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { ArtCategory, Currency, Product } from '../types';
 import { PRODUCTS } from '../data/products';
 import { resolveAssetUrl } from '../utils/assets';
@@ -15,303 +15,386 @@ interface HeroProps {
   onSelectProduct: (product: Product) => void;
 }
 
-interface HeroBannerSlide {
+interface HeroChapter {
   id: string;
-  eyebrow: string;
+  index: string;
+  tabLabel: string;
+  kicker: string;
   headline: string;
   subline: string;
   ctaLabel: string;
   category: ArtCategory;
-  roomImage: string;
-  isDarkTheme: boolean;
-  frameHex: string;
-  artPlacementClass: string;
-  artworks: { id: string; aspectClass: string }[];
+  backdropImage: string;
+  kenClass: string;
+  productId: string;
+  frameColor: string;
+  frameBorderHighlight: string;
+  plateCaption: string;
 }
 
-const HERO_SLIDES: HeroBannerSlide[] = [
+const HERO_CHAPTERS: HeroChapter[] = [
   {
-    id: 'slide-written-art',
-    eyebrow: 'The Written Art · Made to Be Felt',
-    headline: 'Sacred 24K Gold Calligraphy in Sculpted Relief.',
+    id: 'salon',
+    index: '01',
+    tabLabel: 'The Salon',
+    kicker: 'Hand-Sculpted Relief · 24K Italian Gold Leaf',
+    headline: 'Art shaped by hand to live with your light.',
     subline:
-      'Hand-troweled gypsum strokes gilded with genuine Italian gold leaf, hung ready for dramatic modern interiors.',
+      'Monumental plaster calligraphy and textured linen canvases crafted individually in our atelier, delivered framed and ready to hang.',
+    ctaLabel: 'Explore Collection',
+    category: 'all',
+    backdropImage: '/assets/atelier/hero_luxury_salon_gold.jpg',
+    kenClass: 'animate-ken-slow',
+    productId: 'pc-usri-yusra-obsidian',
+    frameColor: '#B8924E',
+    frameBorderHighlight: '#E6CA8E',
+    plateCaption: 'Plate 01 · Usri Yusra Obsidian · 30" × 40"',
+  },
+  {
+    id: 'sculpting',
+    index: '02',
+    tabLabel: 'Sculpting',
+    kicker: 'Marble-Dust Gypsum · Palette Knife Relief',
+    headline: 'Every ridge carries the artist’s steady hand.',
+    subline:
+      'Layered mineral impasto waves built with steel palette knives on 380 GSM Belgian linen so natural daylight sculpts shifting shadows.',
+    ctaLabel: 'Shop Textured Art',
+    category: 'textured',
+    backdropImage: '/assets/atelier/film_step_plaster_sculpt.jpg',
+    kenClass: 'animate-ken-pan-right',
+    productId: 'pc-golden-ocean-waves',
+    frameColor: '#6D4A2E',
+    frameBorderHighlight: '#B0845C',
+    plateCaption: 'Plate 02 · Golden Ocean Waves · 30" × 40"',
+  },
+  {
+    id: 'gilding',
+    index: '03',
+    tabLabel: 'Gold Leaf',
+    kicker: 'The Written Art · Sacred Calligraphy',
+    headline: 'Timeless verses gilded in genuine gold leaf.',
+    subline:
+      'Raised Thuluth and minimalist Arabic calligraphy burnished with delicate Italian gold leaf flakes for calm, unmistakable presence.',
     ctaLabel: 'Shop Calligraphy',
     category: 'calligraphy',
-    roomImage: '/assets/rooms/room_blank_charcoal_salon_1797372228184.jpg',
-    isDarkTheme: true,
-    frameHex: '#C9A86A',
-    artPlacementClass: 'left-[35%] sm:left-[44%] md:left-[50%] right-[12%] top-[13%] flex items-center justify-center gap-4 sm:gap-6',
-    artworks: [
-      { id: 'pc-usri-yusra-obsidian', aspectClass: 'w-28 sm:w-40 lg:w-48 aspect-[4/5]' },
-      { id: 'pc-fabi-ayyi-ar-rahman', aspectClass: 'w-28 sm:w-40 lg:w-48 aspect-[4/5]' },
-    ],
+    backdropImage: '/assets/atelier/film_step_gold_leaf.jpg',
+    kenClass: 'animate-ken-zoom-out',
+    productId: 'pc-fabi-ayyi-ar-rahman',
+    frameColor: '#1E1510',
+    frameBorderHighlight: '#524034',
+    plateCaption: 'Plate 03 · Surah Ar-Rahman Relief · 36" × 48"',
   },
   {
-    id: 'slide-botanical',
-    eyebrow: 'Botanical Plasters · 3D Florals',
-    headline: 'Tactile Magnolia & Sculpted Ivory Blooms.',
+    id: 'botanical',
+    index: '04',
+    tabLabel: 'The Atelier',
+    kicker: 'Botanical Plasters · Quiet Luxury',
+    headline: 'Sculpted ivory blooms framed for serene rooms.',
     subline:
-      'Every petal is sculpted individually with marble-dust paste on 380 GSM Belgian linen so natural daylight illuminates depth.',
-    ctaLabel: 'Explore Botanical',
+      'Delicate hand-formed magnolias, olive branches, and matte architectural frames proportioned for living rooms, majlis walls, and suites.',
+    ctaLabel: 'Shop Botanical',
     category: 'botanical',
-    roomImage: '/assets/rooms/room_blank_parisian_wall_1797372227749.jpg',
-    isDarkTheme: false,
-    frameHex: '#221712',
-    artPlacementClass: 'left-[36%] sm:left-[45%] right-[10%] top-[12%] flex items-center justify-center gap-4 sm:gap-5',
-    artworks: [
-      { id: 'pc-gilded-magnolia-gold-frame', aspectClass: 'w-26 sm:w-36 lg:w-44 aspect-[4/5]' },
-      { id: 'pc-champagne-sage-foliage', aspectClass: 'w-26 sm:w-36 lg:w-44 aspect-[4/5]' },
-      { id: 'pc-calla-lily-gold', aspectClass: 'hidden md:block w-26 sm:w-36 lg:w-44 aspect-[4/5]' },
-    ],
-  },
-  {
-    id: 'slide-living-linen',
-    eyebrow: 'Rare Texture · Palette Knife Statements',
-    headline: 'Quiet Luxury Framed for Living Spaces.',
-    subline:
-      'Curated neutral arches, terracotta dunes, and serene impasto waves tailored in custom widths and 7 architectural finishes.',
-    ctaLabel: 'View Textured Art',
-    category: 'textured',
-    roomImage: '/assets/rooms/room_blank_living_linen_1797372225404.jpg',
-    isDarkTheme: false,
-    frameHex: '#8C6239',
-    artPlacementClass: 'left-[36%] sm:left-[46%] right-[12%] top-[15%] flex items-center justify-center gap-4 sm:gap-6',
-    artworks: [
-      { id: 'pc-golden-ocean-waves', aspectClass: 'w-32 sm:w-44 lg:w-52 aspect-[4/5]' },
-      { id: 'pc-sahara-dune-waves', aspectClass: 'w-28 sm:w-40 lg:w-44 aspect-[4/5]' },
-    ],
-  },
-  {
-    id: 'slide-bespoke-dining',
-    eyebrow: 'Custom Commissions · Tailored Dimensions',
-    headline: 'Made by Hand. Matched to Your Exact Wall.',
-    subline:
-      'Preview any painting directly on your own room photograph, customize the frame profile, or commission a bespoke heirloom dimension.',
-    ctaLabel: 'Explore All 49 Works',
-    category: 'all',
-    roomImage: '/assets/rooms/room_blank_dining_walnut_1797372225490.jpg',
-    isDarkTheme: false,
-    frameHex: '#C9A86A',
-    artPlacementClass: 'left-[42%] sm:left-[48%] right-[11%] top-[13%] flex items-center justify-center gap-4',
-    artworks: [
-      { id: 'pc-allahumma-barik-olive-relief', aspectClass: 'w-32 sm:w-44 lg:w-52 aspect-[4/5]' },
-      { id: 'pc-iqra-ginkgo-walnut', aspectClass: 'hidden sm:block w-28 sm:w-36 lg:w-44 aspect-[4/5]' },
-    ],
+    backdropImage: '/assets/atelier/atelier_moody_canvas_stage.jpg',
+    kenClass: 'animate-ken-pan-left',
+    productId: 'pc-gilded-magnolia-gold-frame',
+    frameColor: '#C9A86A',
+    frameBorderHighlight: '#EBD39D',
+    plateCaption: 'Plate 04 · Gilded Magnolia Relief · 30" × 40"',
   },
 ];
+
+const SLIDE_DURATION_MS = 7000;
 
 export const Hero: React.FC<HeroProps> = ({
   products,
   onExploreGallery,
   onSelectCategory,
   onOpenVisualizer,
-  onOpenCustomStudio,
   onSelectProduct,
 }) => {
   const catalogProducts = products && products.length > 0 ? products : PRODUCTS;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
+    setProgress(0);
+    const tickMs = 70;
+    const step = (tickMs / SLIDE_DURATION_MS) * 100;
+    const interval = window.setInterval(() => {
+      setProgress((prev) => {
+        if (prev + step >= 100) {
+          setActiveSlide((s) => (s + 1) % HERO_CHAPTERS.length);
+          return 0;
+        }
+        return prev + step;
+      });
+    }, tickMs);
+    return () => window.clearInterval(interval);
+  }, [activeSlide, isPaused]);
 
-  const slide = HERO_SLIDES[activeSlide];
-  const primaryProduct = catalogProducts.find((p) => p.id === slide.artworks[0].id) || catalogProducts[0];
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - ny) * 8,
+      ry: (nx - 0.5) * 10,
+      gx: Math.round(nx * 100),
+      gy: Math.round(ny * 100),
+    });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+
+  const chapter = HERO_CHAPTERS[activeSlide];
+  const featuredProduct =
+    catalogProducts.find((p) => p.id === chapter.productId) || catalogProducts[0];
 
   const handlePrimaryCta = () => {
-    if (onSelectCategory) {
-      onSelectCategory(slide.category);
-    }
+    if (onSelectCategory) onSelectCategory(chapter.category);
     onExploreGallery();
+  };
+
+  const scrollToAtelierFilm = () => {
+    const el = document.getElementById('atelier-film');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const goToSlide = (idx: number) => {
+    setActiveSlide(idx);
+    setProgress(0);
   };
 
   return (
     <section
-      className="relative bg-[#1E140F] border-b border-[#D9B8A0]/60 overflow-hidden"
+      className="relative bg-[#140D0A] text-[#FAF7F2] border-b border-[#C9A86A]/35 overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseLeave={() => {
+        setIsPaused(false);
+        resetTilt();
+      }}
     >
-      {/* Full-Width Architectural Campaign Banner Carousel */}
-      <div className="relative h-[560px] sm:h-[620px] lg:h-[670px] w-full overflow-hidden">
-        {HERO_SLIDES.map((s, idx) => {
+      {/* Full-Viewport Cinematic Architectural Stage */}
+      <div
+        ref={stageRef}
+        onMouseMove={handleStageMouseMove}
+        className="relative min-h-[600px] sm:min-h-[660px] lg:h-[calc(100vh-102px)] lg:min-h-[660px] lg:max-h-[820px] w-full overflow-hidden flex flex-col justify-between"
+      >
+        {/* Cross-fading Full-Bleed Cinema Photographs with Slow Ken Burns */}
+        {HERO_CHAPTERS.map((s, idx) => {
           const isCurrent = idx === activeSlide;
           return (
             <div
               key={s.id}
               aria-hidden={!isCurrent}
-              className={`absolute inset-0 transition-opacity duration-700 ${
-                isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
               }`}
             >
-              {/* Designer Interior Room Photography */}
               <img
-                src={resolveAssetUrl(s.roomImage)}
+                key={`${s.id}-${isCurrent ? 'on' : 'off'}`}
+                src={resolveAssetUrl(s.backdropImage)}
                 alt={s.headline}
-                className="w-full h-full object-cover object-center"
-                referrerPolicy="no-referrer"
-              />
-
-              {/* Curated Framed Artworks Installed Directly Inside Room Perspective */}
-              <div className={`hidden sm:flex absolute ${s.artPlacementClass} pointer-events-auto`}>
-                {s.artworks.map((artSpec) => {
-                  const prod = catalogProducts.find((p) => p.id === artSpec.id) || catalogProducts[0];
-                  return (
-                    <button
-                      key={artSpec.id}
-                      type="button"
-                      onClick={() => onSelectProduct(prod)}
-                      title={`Inspect ${prod.title}`}
-                      className={`group relative ${artSpec.aspectClass} p-[5px] sm:p-[7px] transition-transform duration-500 hover:scale-[1.03] cursor-pointer`}
-                      style={{
-                        backgroundColor: s.frameHex,
-                        boxShadow: '0 22px 42px -10px rgba(15, 9, 5, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25)',
-                      }}
-                    >
-                      <div className="w-full h-full bg-[#FAF7F2] p-0.5 overflow-hidden">
-                        <img
-                          src={resolveAssetUrl(prod.image)}
-                          alt={prod.title}
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Balanced Editorial Contrast Scrim */}
-              <div
-                aria-hidden="true"
-                className={`absolute inset-0 pointer-events-none ${
-                  s.isDarkTheme
-                    ? 'bg-gradient-to-r from-[#160E0A]/92 via-[#160E0A]/68 to-transparent sm:w-[70%]'
-                    : 'bg-gradient-to-r from-[#F6F1EA]/95 via-[#F6F1EA]/78 to-transparent sm:w-[68%]'
+                className={`w-full h-full object-cover object-center ${
+                  isCurrent ? s.kenClass : ''
                 }`}
+                referrerPolicy="no-referrer"
               />
             </div>
           );
         })}
 
-        {/* Foreground Campaign Typography & Dual Action Controls */}
-        <div className="relative z-20 h-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col justify-center">
-          <div className="max-w-lg space-y-5">
-            <div className="flex items-center gap-2.5">
-              <span className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#C9A86A]">
-                {slide.eyebrow}
-              </span>
-            </div>
+        {/* Measured Cinema Contrast Scrims + Subtle Film Grain */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#120B08]/92 via-[#120B08]/64 to-[#120B08]/28 z-10 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#120B08]/90 via-transparent to-[#120B08]/35 z-10 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 film-grain-overlay opacity-55 z-10 pointer-events-none"
+        />
 
-            <h1
-              className={`font-serif text-[36px] sm:text-[46px] lg:text-[56px] font-normal leading-[1.06] tracking-tight text-balance transition-colors duration-300 ${
-                slide.isDarkTheme ? 'text-[#FAF7F2]' : 'text-[#2B1A12]'
-              }`}
-            >
-              {slide.headline}
-            </h1>
+        {/* Top Spacer for Visual Balance */}
+        <div className="h-8 sm:h-10 relative z-20 shrink-0" />
 
-            <p
-              className={`text-sm sm:text-[15px] font-light leading-relaxed max-w-md transition-colors duration-300 ${
-                slide.isDarkTheme ? 'text-[#F5E6D8]/85' : 'text-[#3D2B22]/85'
-              }`}
-            >
-              {slide.subline}
+        {/* Central Asymmetric Editorial Split: Typography Left · Floating Framed Masterpiece Right */}
+        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left: Clean Museum Typography */}
+          <div className="lg:col-span-7 space-y-6">
+            <p className="text-[11px] uppercase tracking-[0.28em] font-medium text-[#C9A86A]">
+              {chapter.kicker}
             </p>
 
-            {/* Primary Campaign Actions */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <h1 className="font-serif text-[40px] sm:text-[56px] lg:text-[68px] font-normal leading-[1.03] tracking-[-0.02em] text-[#FAF7F2] max-w-2xl text-balance">
+              {chapter.headline}
+            </h1>
+
+            <p className="text-sm sm:text-[15px] text-[#F5E6D8]/82 font-light leading-relaxed max-w-lg">
+              {chapter.subline}
+            </p>
+
+            {/* Primary + Watch-Artist-Paint Dual Actions (Clean & Restrained) */}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 onClick={handlePrimaryCta}
-                className="px-6 py-3.5 bg-[#E8A08A] hover:bg-[#d88972] text-white text-xs font-semibold tracking-wide rounded-xl transition-all flex items-center gap-2.5 cursor-pointer shadow-lg group whitespace-nowrap"
+                className="px-7 py-3.5 bg-[#E8A08A] hover:bg-[#d88972] text-[#1A0F0A] text-xs font-semibold tracking-wide transition-colors flex items-center gap-2.5 cursor-pointer shadow-lg group whitespace-nowrap shrink-0"
               >
-                <span>{slide.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <span>{chapter.ctaLabel}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </button>
 
               <button
-                onClick={() => onOpenVisualizer(primaryProduct)}
-                className={`px-5 py-3.5 text-xs font-semibold tracking-wide rounded-xl transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap border ${
-                  slide.isDarkTheme
-                    ? 'bg-[#2B1A12]/80 hover:bg-[#2B1A12] text-[#FAF7F2] border-[#C9A86A]/60'
-                    : 'bg-[#FAF7F2] hover:bg-white text-[#2B1A12] border-[#D9B8A0]'
-                }`}
+                onClick={scrollToAtelierFilm}
+                className="px-5 py-3.5 bg-[#FAF7F2]/8 hover:bg-[#FAF7F2]/16 border border-[#C9A86A]/55 text-[#FAF7F2] text-xs font-medium tracking-wide transition-colors flex items-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Eye className="w-4 h-4 text-[#E8A08A]" />
-                <span>Try on Your Wall</span>
+                <Play className="w-3.5 h-3.5 text-[#C9A86A] fill-[#C9A86A]" />
+                <span>Watch Artist Paint</span>
               </button>
 
               <button
-                onClick={() => {
-                  const el = document.getElementById('studio-3d');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className={`px-4 py-3.5 text-xs font-semibold tracking-wide rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap border ${
-                  slide.isDarkTheme
-                    ? 'bg-transparent hover:bg-white/10 text-[#F5E6D8] border-white/25'
-                    : 'bg-transparent hover:bg-[#2B1A12]/5 text-[#2B1A12] border-[#2B1A12]/25'
-                }`}
+                onClick={() => onOpenVisualizer(featuredProduct)}
+                className="text-xs font-medium text-[#F5E6D8]/85 hover:text-[#E8A08A] underline underline-offset-8 decoration-[#C9A86A]/65 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Box className="w-3.5 h-3.5 text-[#C9A86A]" />
-                <span>3D WebGL View</span>
+                Try on Your Wall
               </button>
             </div>
+          </div>
 
-            {/* Quiet Commission Shortcut */}
-            <div className="pt-1">
+          {/* Right: Interactive 3D Parallax Floating Museum Artwork Specimen */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col items-end justify-center pr-2">
+            <div
+              className="relative group"
+              style={{
+                perspective: '1200px',
+              }}
+            >
               <button
-                onClick={onOpenCustomStudio}
-                className={`inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4 decoration-[#C9A86A] cursor-pointer transition-colors ${
-                  slide.isDarkTheme ? 'text-[#F5E6D8]/90 hover:text-[#E8A08A]' : 'text-[#3D2B22] hover:text-[#E8A08A]'
-                }`}
+                type="button"
+                onClick={() => onSelectProduct(featuredProduct)}
+                aria-label={`Inspect ${featuredProduct.title}`}
+                className="relative block cursor-pointer text-left transition-transform duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A86A]"
+                style={{
+                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                  transformStyle: 'preserve-3d',
+                }}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#C9A86A]" />
-                <span>Book Custom Size &amp; Verse Commission</span>
+                {/* Realistic Sculpted Architectural Frame */}
+                <div
+                  className="relative p-[11px] w-[300px] xl:w-[340px] aspect-[4/5] transition-shadow duration-500"
+                  style={{
+                    background: `linear-gradient(145deg, ${chapter.frameBorderHighlight} 0%, ${chapter.frameColor} 45%, #1A110C 100%)`,
+                    boxShadow:
+                      '0 38px 70px -18px rgba(0, 0, 0, 0.78), 0 12px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.28)',
+                  }}
+                >
+                  {/* Warm Recessed Gallery Mat */}
+                  <div className="relative w-full h-full bg-[#F5EFE6] p-2.5 overflow-hidden shadow-inner">
+                    <img
+                      src={resolveAssetUrl(featuredProduct.image)}
+                      alt={featuredProduct.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      referrerPolicy="no-referrer"
+                    />
+
+                    {/* Cursor-driven soft gallery spotlight sheen */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 pointer-events-none transition-opacity duration-300 opacity-50 group-hover:opacity-75"
+                      style={{
+                        background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 244, 220, 0.28) 0%, transparent 58%)`,
+                      }}
+                    />
+
+                    {/* Periodic ambient light sweep across varnish */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-light-sweep pointer-events-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Unboxed Museum Plate Caption */}
+                <div className="mt-4 flex items-center justify-between gap-4 text-[11px] text-[#F5E6D8]/80 font-light tracking-wide">
+                  <span className="truncate">{chapter.plateCaption}</span>
+                  <span className="text-[#C9A86A] font-medium whitespace-nowrap group-hover:underline underline-offset-4">
+                    Inspect →
+                  </span>
+                </div>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Slide Arrows & Bottom Architectural Indicator Bar */}
-        <div className="absolute bottom-5 inset-x-0 z-20">
-          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
-            {/* Clickable Named Banner Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.id}
-                  onClick={() => setActiveSlide(idx)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
-                    activeSlide === idx
-                      ? 'bg-[#2B1A12] text-white border-[#C9A86A]'
-                      : slide.isDarkTheme
-                      ? 'bg-black/40 text-white/80 border-white/20 hover:bg-black/65'
-                      : 'bg-[#FAF7F2]/90 text-[#2B1A12] border-[#D9B8A0] hover:bg-white'
-                  }`}
-                >
-                  0{idx + 1} · {s.eyebrow.split('·')[0].trim()}
-                </button>
-              ))}
+        {/* Bottom Architectural Hairline Chapter Progress Bar */}
+        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pb-7 pt-6">
+          <div className="flex items-end justify-between gap-6 border-t border-white/15 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8 flex-1">
+              {HERO_CHAPTERS.map((s, idx) => {
+                const isActive = idx === activeSlide;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => goToSlide(idx)}
+                    className="group text-left space-y-2 cursor-pointer focus-visible:outline-none"
+                  >
+                    {/* Hairline live progress track */}
+                    <div className="h-[2px] w-full bg-white/18 overflow-hidden">
+                      <div
+                        className="h-full bg-[#C9A86A] transition-[width] duration-75 ease-linear"
+                        style={{
+                          width: isActive ? `${progress}%` : idx < activeSlide ? '100%' : '0%',
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] whitespace-nowrap">
+                      <span
+                        className={`font-mono tabular-nums ${
+                          isActive ? 'text-[#C9A86A]' : 'text-white/45 group-hover:text-white/75'
+                        }`}
+                      >
+                        {s.index}
+                      </span>
+                      <span
+                        className={`transition-colors ${
+                          isActive
+                            ? 'text-[#FAF7F2] font-medium'
+                            : 'text-white/55 group-hover:text-white/85'
+                        }`}
+                      >
+                        {s.tabLabel}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Prev / Next Carousel Controls */}
             <div className="hidden sm:flex items-center gap-2 shrink-0">
               <button
-                onClick={() => setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-                aria-label="Previous campaign banner"
-                className="p-2 rounded-full bg-[#FAF7F2]/92 hover:bg-white text-[#2B1A12] border border-[#D9B8A0] shadow-md cursor-pointer transition-colors"
+                type="button"
+                onClick={() =>
+                  goToSlide((activeSlide - 1 + HERO_CHAPTERS.length) % HERO_CHAPTERS.length)
+                }
+                aria-label="Previous chapter"
+                className="w-9 h-9 border border-white/25 hover:border-[#C9A86A] text-[#FAF7F2] hover:text-[#C9A86A] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
-                onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                aria-label="Next campaign banner"
-                className="p-2 rounded-full bg-[#FAF7F2]/92 hover:bg-white text-[#2B1A12] border border-[#D9B8A0] shadow-md cursor-pointer transition-colors"
+                type="button"
+                onClick={() => goToSlide((activeSlide + 1) % HERO_CHAPTERS.length)}
+                aria-label="Next chapter"
+                className="w-9 h-9 border border-white/25 hover:border-[#C9A86A] text-[#FAF7F2] hover:text-[#C9A86A] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -320,42 +403,42 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
       </div>
 
-      {/* Kaghaz-Inspired 4-Promise Signature Strip */}
-      <div className="bg-[#2B1A12] text-[#F5E6D8] border-t border-[#C9A86A]/35">
+      {/* Clean 4-Column Espresso Atelier Promise Strip */}
+      <div className="bg-[#23150E] text-[#F5E6D8] border-t border-[#C9A86A]/25">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
           <div className="space-y-0.5">
-            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C9A86A]">
+            <div className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C9A86A]">
               Made by Hand
             </div>
-            <div className="text-[#FAF7F2]/85 font-light">
-              Every impasto ridge and gilded stroke sculpted individually in studio.
+            <div className="text-[#FAF7F2]/80 font-light">
+              Every impasto ridge sculpted live in our studio with steel palette knives.
             </div>
           </div>
 
           <div className="space-y-0.5">
-            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C9A86A]">
+            <div className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C9A86A]">
               One of a Kind
             </div>
-            <div className="text-[#FAF7F2]/85 font-light">
+            <div className="text-[#FAF7F2]/80 font-light">
               380 GSM Belgian linen &amp; genuine 24K Italian gold leaf finishes.
             </div>
           </div>
 
           <div className="space-y-0.5">
-            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C9A86A]">
+            <div className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C9A86A]">
               Signed Authenticity
             </div>
-            <div className="text-[#FAF7F2]/85 font-light">
-              Delivered with signed Certificate of Authenticity by artist HK.
+            <div className="text-[#FAF7F2]/80 font-light">
+              Delivered with a numbered Certificate of Authenticity signed by HK.
             </div>
           </div>
 
           <div className="space-y-0.5">
-            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C9A86A]">
+            <div className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C9A86A]">
               Thoughtfully Crated
             </div>
-            <div className="text-[#FAF7F2]/85 font-light">
-              Custom reinforced wooden crating for safe domestic &amp; global transit.
+            <div className="text-[#FAF7F2]/80 font-light">
+              Reinforced custom wooden crating with insured domestic &amp; global transit.
             </div>
           </div>
         </div>

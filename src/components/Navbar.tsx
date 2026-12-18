@@ -82,6 +82,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 2: 5 concise single-line text links */}
           <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#3D2B22]">
             <button
+              onClick={() => scrollToSection('atelier-film')}
+              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
+            >
+              Atelier Film
+            </button>
+
+            <button
               onClick={() => scrollToSection('collection')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
@@ -107,13 +114,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
               Bespoke
-            </button>
-
-            <button
-              onClick={() => scrollToSection('reviews')}
-              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
-            >
-              Collectors
             </button>
           </nav>
 
@@ -188,6 +188,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <nav className="flex flex-col space-y-3 pt-2 text-base font-medium text-[#2B1A12]">
+              <button
+                onClick={() => scrollToSection('atelier-film')}
+                className="text-left py-1 hover:text-[#E8A08A] cursor-pointer flex items-center justify-between"
+              >
+                <span>Atelier Film &amp; Live Canvas</span>
+                <span className="text-xs text-[#C9A86A]">Watch</span>
+              </button>
               <button
                 onClick={() => scrollToSection('collection')}
                 className="text-left py-1 hover:text-[#E8A08A] cursor-pointer"

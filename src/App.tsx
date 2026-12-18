@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { AtelierPaintingFilm } from './components/AtelierPaintingFilm';
 import { CollectionBanners } from './components/CollectionBanners';
 import { WebGLAtelierStage } from './components/WebGLAtelierStage';
 import { TextureReveal } from './components/TextureReveal';
@@ -267,6 +268,15 @@ export default function App() {
         onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
         onOpenArtAdvisor={() => setIsArtAdvisorOpen(true)}
         onSelectProduct={setSelectedProduct}
+      />
+
+      {/* Cinematic Documentary Painting Process Film & Interactive Live Linen Easel */}
+      <AtelierPaintingFilm
+        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
+        onExploreGallery={() => {
+          const el = document.getElementById('collection');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
       />
 
       {/* Kaghaz-Inspired Lifestyle Collection & Room Lookbook Banners */}

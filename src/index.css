@@ -61,3 +61,93 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #C9A86A;
 }
+
+/* Luxury Cinema & Atelier Motion */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.4%, -0.8%, 0);
+  }
+}
+
+@keyframes kenBurnsPanRight {
+  0% {
+    transform: scale(1.06) translate3d(-2%, 0, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(1.5%, -0.6%, 0);
+  }
+}
+
+@keyframes kenBurnsZoomOut {
+  0% {
+    transform: scale(1.09) translate3d(0.8%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kenBurnsPanLeft {
+  0% {
+    transform: scale(1.05) translate3d(1.6%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.2%, -0.6%, 0);
+  }
+}
+
+@keyframes heroLightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-ken-slow {
+  animation: kenBurnsSlow 14s ease-out forwards;
+}
+
+.animate-ken-pan-right {
+  animation: kenBurnsPanRight 12s ease-in-out forwards;
+}
+
+.animate-ken-zoom-out {
+  animation: kenBurnsZoomOut 12s ease-out forwards;
+}
+
+.animate-ken-pan-left {
+  animation: kenBurnsPanLeft 12s ease-in-out forwards;
+}
+
+.animate-light-sweep {
+  animation: heroLightSweep 7.5s ease-in-out infinite;
+}
+
+.film-grain-overlay {
+  background-image: radial-gradient(rgba(255, 248, 238, 0.05) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-slow,
+  .animate-ken-pan-right,
+  .animate-ken-zoom-out,
+  .animate-ken-pan-left,
+  .animate-light-sweep {
+    animation: none !important;
+  }
+}
+
