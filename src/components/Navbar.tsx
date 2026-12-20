@@ -82,24 +82,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 2: 5 concise single-line text links */}
           <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#3D2B22]">
             <button
-              onClick={() => scrollToSection('atelier-film')}
+              onClick={() => scrollToSection('collections')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              Atelier Film
+              Collections
             </button>
 
             <button
               onClick={() => scrollToSection('collection')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              Gallery
+              Shop All
             </button>
 
             <button
-              onClick={() => scrollToSection('studio-3d')}
+              onClick={() => scrollToSection('rooms')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              3D Studio
+              By Room
             </button>
 
             <button
@@ -110,10 +110,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
-              onClick={onOpenCustomStudio}
+              onClick={() => scrollToSection('instagram')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
-              Bespoke
+              Instagram
             </button>
           </nav>
 
@@ -189,17 +189,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <nav className="flex flex-col space-y-3 pt-2 text-base font-medium text-[#2B1A12]">
               <button
-                onClick={() => scrollToSection('atelier-film')}
-                className="text-left py-1 hover:text-[#E8A08A] cursor-pointer flex items-center justify-between"
+                onClick={() => scrollToSection('collections')}
+                className="text-left py-1 hover:text-[#E8A08A] cursor-pointer"
               >
-                <span>Atelier Film &amp; Live Canvas</span>
-                <span className="text-xs text-[#C9A86A]">Watch</span>
+                Collections
               </button>
               <button
                 onClick={() => scrollToSection('collection')}
                 className="text-left py-1 hover:text-[#E8A08A] cursor-pointer"
               >
-                Curated Gallery
+                Shop All Artworks
+              </button>
+              <button
+                onClick={() => scrollToSection('rooms')}
+                className="text-left py-1 hover:text-[#E8A08A] cursor-pointer"
+              >
+                Shop by Room
               </button>
               <button
                 onClick={() => {
@@ -209,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="text-left py-1 hover:text-[#E8A08A] cursor-pointer flex items-center justify-between"
               >
                 <span>View on Your Wall</span>
-                <span className="text-xs text-[#E8A08A]">Interactive AR</span>
+                <span className="text-xs text-[#E8A08A]">Visualizer</span>
               </button>
               <button
                 onClick={() => {
@@ -219,13 +224,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="text-left py-1 hover:text-[#E8A08A] cursor-pointer flex items-center justify-between"
               >
                 <span>Commission Custom Art</span>
-                <span className="text-xs text-[#C9A86A]">Bespoke Atelier</span>
+                <span className="text-xs text-[#C9A86A]">Bespoke</span>
               </button>
               <button
-                onClick={() => scrollToSection('craft')}
+                onClick={() => scrollToSection('instagram')}
                 className="text-left py-1 hover:text-[#E8A08A] cursor-pointer"
               >
-                Our Handcrafted Technique
+                Instagram Feed
               </button>
               <button
                 onClick={() => scrollToSection('reviews')}

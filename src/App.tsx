@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { AtelierPaintingFilm } from './components/AtelierPaintingFilm';
-import { CollectionBanners } from './components/CollectionBanners';
-import { WebGLAtelierStage } from './components/WebGLAtelierStage';
-import { TextureReveal } from './components/TextureReveal';
+import { PrimaryCollectionsBanner, RoomCollectionsBanner } from './components/CollectionBanners';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { WallVisualizer } from './components/WallVisualizer';
@@ -82,20 +79,10 @@ export default function App() {
   const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('24k-gold');
   const [frameProfile, setFrameProfile] = useState<FrameProfileSizeId>('slim');
   const [cardViewMode, setCardViewMode] = useState<CardViewModeId>('front');
-  const [webglStageIndex, setWebglStageIndex] = useState(0);
 
-  const webglShowcaseItems = useMemo(() => {
-    const ids = [
-      { id: 'pc-usri-yusra-obsidian', shortLabel: 'Usri Yusra Gold' },
-      { id: 'pc-allahumma-barik-olive-relief', shortLabel: 'Allahumma Barik' },
-      { id: 'pc-gilded-magnolia-gold-frame', shortLabel: 'Gilded Magnolia' },
-      { id: 'pc-golden-ocean-waves', shortLabel: 'Golden Waves' },
-      { id: 'pc-fabi-ayyi-ar-rahman', shortLabel: 'Surah Ar-Rahman' },
-    ];
-    return ids.map((item) => ({
-      shortLabel: item.shortLabel,
-      product: products.find((p) => p.id === item.id) || products[0],
-    }));
+  const signatureCalligraphy = useMemo(() => {
+    const picks = products.filter((p) => p.category === 'calligraphy');
+    return (picks.length >= 4 ? picks : products).slice(0, 3);
   }, [products]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -270,25 +257,12 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      {/* Cinematic Documentary Painting Process Film & Interactive Live Linen Easel */}
-      <AtelierPaintingFilm
-        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
-        onExploreGallery={() => {
-          const el = document.getElementById('collection');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
-
-      {/* Kaghaz-Inspired Lifestyle Collection & Room Lookbook Banners */}
-      <CollectionBanners
+      {/* Collections Section 1: Three Signature Worlds */}
+      <PrimaryCollectionsBanner
         products={products}
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
           setVisibleCount(12);
-        }}
-        onOpenVisualizer={(prod) => {
-          setVisualizerProduct(prod || products[0]);
-          setIsVisualizerOpen(true);
         }}
         onSelectProduct={setSelectedProduct}
       />
@@ -517,75 +491,66 @@ export default function App() {
         </div>
       </section>
 
-      {/* Interactive Three.js WebGL 3D Spatial Exhibition Section (Dark Smoked Walnut Spotlight) */}
-      <section id="studio-3d" className="py-16 lg:py-24 bg-[#1B130F] text-[#FAF7F2] border-b border-[#C9A86A]/30">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/12 pb-5">
-            <div className="space-y-1.5">
-              <p className="text-[11px] uppercase tracking-[0.26em] font-medium text-[#C9A86A]">
-                Interactive WebGL Atelier · Inspect in 3D Light
+      {/* Collections Section 2: Curated by Room & Atmosphere Lookbook */}
+      <RoomCollectionsBanner
+        products={products}
+        onOpenVisualizer={(prod) => {
+          setVisualizerProduct(prod || products[0]);
+          setIsVisualizerOpen(true);
+        }}
+        onSelectCategory={(cat) => {
+          setActiveCategory(cat);
+          setVisibleCount(12);
+        }}
+      />
+
+      {/* Products Section 2: Calligraphy & 24K Gold Leaf Signature Edit */}
+      <section className="py-16 lg:py-22 bg-[#F2EDE7] border-b border-[#D9B8A0]/55">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9B8A0]/55 pb-5">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#A88252]">
+                Collector Bestsellers · Ready to Frame
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#FAF7F2]">
-                3D Frame &amp; Relief Inspection Stage
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12] mt-1">
+                Calligraphy &amp; Gold Leaf Edit
               </h2>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {webglShowcaseItems.map((item, idx) => (
-                <button
-                  key={item.product.id}
-                  onClick={() => setWebglStageIndex(idx)}
-                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
-                    webglStageIndex === idx
-                      ? 'bg-[#E8A08A] text-[#1A0F0A] border-[#E8A08A]'
-                      : 'bg-white/8 text-[#F5E6D8]/85 border-white/18 hover:bg-white/16 hover:text-white'
-                  }`}
-                >
-                  {item.shortLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl overflow-hidden border border-[#C9A86A]/45 shadow-2xl h-[500px] sm:h-[560px]">
-            <WebGLAtelierStage
-              items={webglShowcaseItems}
-              activeIndex={webglStageIndex}
-              onSelectIndex={setWebglStageIndex}
-              onInspectProduct={setSelectedProduct}
-              currency={currency}
-              fullBleedHero={false}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#F5E6D8]/75 px-1">
-            <span>
-              Exhibiting:{' '}
-              <strong className="text-[#FAF7F2] font-semibold">
-                {webglShowcaseItems[webglStageIndex]?.product.title}
-              </strong>{' '}
-              ({webglShowcaseItems[webglStageIndex]?.product.dimensions})
-            </span>
             <button
+              type="button"
               onClick={() => {
-                setVisualizerProduct(webglShowcaseItems[webglStageIndex]?.product || products[0]);
-                setIsVisualizerOpen(true);
+                setActiveCategory('calligraphy');
+                setVisibleCount(24);
+                const el = document.getElementById('collection');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="text-xs font-semibold text-[#C9A86A] hover:text-[#E8A08A] underline underline-offset-4 decoration-[#C9A86A]/65 cursor-pointer"
+              className="text-xs font-semibold text-[#2B1A12] hover:text-[#C97F63] underline underline-offset-4 decoration-[#C9A86A] cursor-pointer"
             >
-              Place this painting on your own room wall →
+              View All Calligraphy →
             </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {signatureCalligraphy.map((product) => (
+              <ProductCard
+                key={`sig-${product.id}`}
+                product={product}
+                currency={currency}
+                studioWall={studioWall}
+                thinFrame={thinFrame}
+                frameProfile={frameProfile}
+                viewMode="front"
+                onOpenDetail={setSelectedProduct}
+                onOpenVisualizer={(prod) => {
+                  setVisualizerProduct(prod);
+                  setIsVisualizerOpen(true);
+                }}
+                onQuickAdd={handleQuickAdd}
+              />
+            ))}
           </div>
         </div>
       </section>
-
-      <TextureReveal
-        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
-        onOpenVisualizer={() => {
-          setVisualizerProduct(products[0]);
-          setIsVisualizerOpen(true);
-        }}
-      />
 
       <SocialStudioReels />
       <CollectorReviews />
