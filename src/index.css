@@ -141,12 +141,32 @@
   background-size: 3px 3px;
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-slow,
   .animate-ken-pan-right,
   .animate-ken-zoom-out,
   .animate-ken-pan-left,
-  .animate-light-sweep {
+  .animate-light-sweep,
+  .animate-marquee {
     animation: none !important;
   }
 }

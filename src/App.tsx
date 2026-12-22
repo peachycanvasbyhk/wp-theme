@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PrimaryCollectionsBanner, RoomCollectionsBanner } from './components/CollectionBanners';
+import { MimomExhibitionShowcase } from './components/MimomExhibitionShowcase';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { WallVisualizer } from './components/WallVisualizer';
@@ -79,11 +80,6 @@ export default function App() {
   const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('24k-gold');
   const [frameProfile, setFrameProfile] = useState<FrameProfileSizeId>('slim');
   const [cardViewMode, setCardViewMode] = useState<CardViewModeId>('front');
-
-  const signatureCalligraphy = useMemo(() => {
-    const picks = products.filter((p) => p.category === 'calligraphy');
-    return (picks.length >= 4 ? picks : products).slice(0, 3);
-  }, [products]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -504,53 +500,17 @@ export default function App() {
         }}
       />
 
-      {/* Products Section 2: Calligraphy & 24K Gold Leaf Signature Edit */}
-      <section className="py-16 lg:py-22 bg-[#F2EDE7] border-b border-[#D9B8A0]/55">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9B8A0]/55 pb-5">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#A88252]">
-                Collector Bestsellers · Ready to Frame
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12] mt-1">
-                Calligraphy &amp; Gold Leaf Edit
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory('calligraphy');
-                setVisibleCount(24);
-                const el = document.getElementById('collection');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="text-xs font-semibold text-[#2B1A12] hover:text-[#C97F63] underline underline-offset-4 decoration-[#C9A86A] cursor-pointer"
-            >
-              View All Calligraphy →
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {signatureCalligraphy.map((product) => (
-              <ProductCard
-                key={`sig-${product.id}`}
-                product={product}
-                currency={currency}
-                studioWall={studioWall}
-                thinFrame={thinFrame}
-                frameProfile={frameProfile}
-                viewMode="front"
-                onOpenDetail={setSelectedProduct}
-                onOpenVisualizer={(prod) => {
-                  setVisualizerProduct(prod);
-                  setIsVisualizerOpen(true);
-                }}
-                onQuickAdd={handleQuickAdd}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Interactive mimom.net-Inspired Selected Works Exhibition Showcase */}
+      <MimomExhibitionShowcase
+        products={products}
+        currency={currency}
+        onSelectProduct={setSelectedProduct}
+        onOpenVisualizer={(prod) => {
+          setVisualizerProduct(prod);
+          setIsVisualizerOpen(true);
+        }}
+        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
+      />
 
       <SocialStudioReels />
       <CollectorReviews />
