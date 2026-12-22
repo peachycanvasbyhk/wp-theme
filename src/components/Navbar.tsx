@@ -82,6 +82,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 2: 5 concise single-line text links */}
           <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#3D2B22]">
             <button
+              onClick={() => scrollToSection('our-journey')}
+              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
+            >
+              Our Journey
+            </button>
+
+            <button
               onClick={() => scrollToSection('collections')}
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
@@ -93,13 +100,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
             >
               Shop All
-            </button>
-
-            <button
-              onClick={() => scrollToSection('rooms')}
-              className="hover:text-[#2B1A12] transition-colors cursor-pointer whitespace-nowrap shrink-0 hover:underline underline-offset-8 decoration-[#E8A08A]"
-            >
-              By Room
             </button>
 
             <button

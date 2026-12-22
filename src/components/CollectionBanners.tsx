@@ -78,23 +78,23 @@ export const PrimaryCollectionsBanner: React.FC<PrimaryCollectionsProps> = ({
   ];
 
   return (
-    <section id="collections" className="py-16 lg:py-22 bg-[#FAF7F2] border-b border-[#D9B8A0]/55">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9B8A0]/55 pb-5">
+    <section id="collections" className="py-20 lg:py-28 bg-[#0D0B0A] text-[#F4EFE8] border-b border-white/10">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-6">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#A88252]">
-              Shop by Collection
+            <p className="text-[11px] uppercase tracking-[0.3em] font-medium text-[#C9A86A]">
+              Chapter II · Curated Exhibitions
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#2B1A12] mt-1 leading-tight">
-              Three Signature Worlds
+            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#F4EFE8] mt-1.5 leading-tight">
+              Three Signature <span className="italic text-[#EED9C4]">Collections</span>
             </h2>
           </div>
           <button
             type="button"
             onClick={() => scrollToGallery('all')}
-            className="text-xs font-semibold text-[#2B1A12] hover:text-[#C97F63] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="text-xs uppercase tracking-[0.2em] font-medium text-[#F4EFE8]/85 hover:text-[#C9A86A] inline-flex items-center gap-2 border-b border-white/30 hover:border-[#C9A86A] pb-1 cursor-pointer transition-colors"
           >
-            <span>Explore All {catalogProducts.length} Works</span>
+            <span>All {catalogProducts.length} Works</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -105,7 +105,7 @@ export const PrimaryCollectionsBanner: React.FC<PrimaryCollectionsProps> = ({
               key={col.id}
               type="button"
               onClick={() => scrollToGallery(col.id)}
-              className="group relative rounded-2xl overflow-hidden border border-[#D9B8A0]/75 aspect-[4/5] flex flex-col justify-end text-left shadow-sm hover:shadow-2xl transition-all duration-300 cursor-pointer bg-[#1E140F]"
+              className="group relative overflow-hidden border border-white/15 hover:border-[#C9A86A]/65 aspect-[3/4] flex flex-col justify-end text-left transition-all duration-500 cursor-pointer bg-[#181310]"
             >
               <img
                 src={resolveAssetUrl(col.roomBg)}
@@ -138,21 +138,21 @@ export const PrimaryCollectionsBanner: React.FC<PrimaryCollectionsProps> = ({
 
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#160E0A]/94 via-[#160E0A]/32 to-transparent pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-t from-[#0D0B0A]/96 via-[#0D0B0A]/38 to-transparent pointer-events-none"
               />
 
               <div className="relative z-20 p-6 lg:p-7 space-y-2">
-                <div className="text-[10px] uppercase tracking-[0.24em] text-[#C9A86A] font-medium">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-[#C9A86A] font-medium">
                   {col.chapter} · {col.count} Works
                 </div>
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#FAF7F2] font-normal leading-tight">
+                <h3 className="font-serif text-3xl text-[#F4EFE8] font-light leading-tight">
                   {col.title}
                 </h3>
-                <p className="text-xs text-[#F5E6D8]/82 font-light leading-relaxed max-w-xs">
+                <p className="text-xs text-[#F4EFE8]/75 font-light leading-relaxed max-w-xs">
                   {col.subtitle}
                 </p>
-                <div className="pt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8A08A] group-hover:translate-x-0.5 transition-transform">
-                  <span>Shop Collection</span>
+                <div className="pt-2 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] font-medium text-[#E8A08A] group-hover:translate-x-1 transition-transform">
+                  <span>View Gallery</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </div>

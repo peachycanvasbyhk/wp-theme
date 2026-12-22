@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { LumenJourneySection } from './components/LumenJourneySection';
 import { PrimaryCollectionsBanner, RoomCollectionsBanner } from './components/CollectionBanners';
 import { MimomExhibitionShowcase } from './components/MimomExhibitionShowcase';
 import { ProductCard } from './components/ProductCard';
@@ -253,7 +254,17 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      {/* Collections Section 1: Three Signature Worlds */}
+      {/* Chapter I: Lumen Artspace-Style "Our Journey" Editorial Story Band */}
+      <LumenJourneySection
+        totalWorks={products.length}
+        onExploreGallery={() => {
+          const el = document.getElementById('collection');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
+      />
+
+      {/* Chapter II: Obsidian Signature Exhibition Collections */}
       <PrimaryCollectionsBanner
         products={products}
         onSelectCategory={(cat) => {

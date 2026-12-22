@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Play, Pause, Eye, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, Play, Pause, ArrowDown } from 'lucide-react';
 import { ArtCategory, Currency, Product } from '../types';
 import { PRODUCTS } from '../data/products';
 import { resolveAssetUrl } from '../utils/assets';
@@ -15,77 +16,76 @@ interface HeroProps {
   onSelectProduct: (product: Product) => void;
 }
 
-interface HeroVideoSlide {
+interface LumenSlide {
   id: string;
   index: string;
   label: string;
-  kicker: string;
-  headline: string;
-  subline: string;
+  eyebrow: string;
+  titleLine1: string;
+  titleItalic: string;
+  subtitle: string;
   ctaLabel: string;
   category: ArtCategory;
-  sceneImage: string;
+  image: string;
   productId: string;
   kenClass: string;
-  particleTint: 'plaster' | 'gold' | 'sunlight';
 }
 
-const HERO_VIDEO_SLIDES: HeroVideoSlide[] = [
+const LUMEN_SLIDES: LumenSlide[] = [
   {
-    id: 'video-sculpting',
+    id: 'lumen-1',
     index: '01',
-    label: 'Sculpting Relief',
-    kicker: 'Original Studio Craft · 380 GSM Belgian Linen',
-    headline: 'Art sculpted by hand to breathe with your light.',
-    subline:
-      'Every textured canvas begins as wet marble-dust gypsum shaped live with steel palette knives—crafted to order and framed ready to hang.',
-    ctaLabel: 'Shop Collection',
+    label: 'Sculpted Relief',
+    eyebrow: 'Peachy Canvas Atelier · Original Works by HK',
+    titleLine1: 'Quiet Heritage.',
+    titleItalic: 'Crafted in Relief.',
+    subtitle:
+      'A personal curation of hand-sculpted plaster calligraphy, 24K Italian gold leaf, and tactile linen canvases made to hold the light of a room.',
+    ctaLabel: 'Enter Gallery',
     category: 'all',
-    sceneImage: '/assets/atelier/film_step_plaster_sculpt.jpg',
-    productId: 'pc-golden-ocean-waves',
-    kenClass: 'animate-ken-pan-right',
-    particleTint: 'plaster',
+    image: '/assets/atelier/film_step_plaster_sculpt.jpg',
+    productId: 'pc-usri-yusra-obsidian',
+    kenClass: 'animate-ken-slow',
   },
   {
-    id: 'video-gold-leaf',
+    id: 'lumen-2',
     index: '02',
     label: '24K Gold Leaf',
-    kicker: 'Sacred Calligraphy · Italian Gold Leaf',
-    headline: 'Timeless verses gilded in genuine 24K gold.',
-    subline:
-      'Raised Thuluth and modern Arabic script finished with delicate Italian gold leaf flakes that shimmer gently from dawn to dusk.',
+    eyebrow: 'The Written Art · Sacred Calligraphy',
+    titleLine1: 'Luminous Script.',
+    titleItalic: 'Gilded by Hand.',
+    subtitle:
+      'Timeless Arabic verses raised in mineral gypsum and burnished gently with genuine Italian gold leaf flakes for serene modern sanctuaries.',
     ctaLabel: 'Shop Calligraphy',
     category: 'calligraphy',
-    sceneImage: '/assets/atelier/film_step_gold_leaf.jpg',
-    productId: 'pc-usri-yusra-obsidian',
+    image: '/assets/atelier/film_step_gold_leaf.jpg',
+    productId: 'pc-fabi-ayyi-ar-rahman',
     kenClass: 'animate-ken-zoom-out',
-    particleTint: 'gold',
   },
   {
-    id: 'video-atelier-finish',
+    id: 'lumen-3',
     index: '03',
-    label: 'Final Varnish',
-    kicker: 'Heirloom Finish · Insured Worldwide Crating',
-    headline: 'Framed for calm, unforgettable interiors.',
-    subline:
-      'Sealed with anti-UV satin museum varnish, signed by artist HK, and custom-crated for safe doorstep delivery.',
-    ctaLabel: 'Shop Botanical',
+    label: 'The Exhibition',
+    eyebrow: 'Botanical Plasters & Coastal Impasto',
+    titleLine1: 'Living Texture.',
+    titleItalic: 'Enduring Calm.',
+    subtitle:
+      'Delicate sculpted magnolias and serene mineral waves sealed in archival satin varnish, signed by HK, and custom-crated for worldwide delivery.',
+    ctaLabel: 'Explore Works',
     category: 'botanical',
-    sceneImage: '/assets/atelier/film_step_varnish_finish.jpg',
+    image: '/assets/atelier/film_step_varnish_finish.jpg',
     productId: 'pc-gilded-magnolia-gold-frame',
-    kenClass: 'animate-ken-pan-left',
-    particleTint: 'sunlight',
+    kenClass: 'animate-ken-pan-right',
   },
 ];
 
-const SLIDE_DURATION_MS = 8000;
+const SLIDE_DURATION_MS = 8500;
 
 export const Hero: React.FC<HeroProps> = ({
   products,
   onExploreGallery,
   onSelectCategory,
   onOpenVisualizer,
-  onOpenCustomStudio,
 }) => {
   const catalogProducts = products && products.length > 0 ? products : PRODUCTS;
   const [activeSlide, setActiveSlide] = useState(0);
@@ -93,11 +93,10 @@ export const Hero: React.FC<HeroProps> = ({
   const [progress, setProgress] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const slide = HERO_VIDEO_SLIDES[activeSlide];
+  const slide = LUMEN_SLIDES[activeSlide];
   const featuredProduct =
     catalogProducts.find((p) => p.id === slide.productId) || catalogProducts[0];
 
-  // Smooth auto-advancing film reel clock
   useEffect(() => {
     if (!isPlaying) return;
     const tickMs = 60;
@@ -105,7 +104,7 @@ export const Hero: React.FC<HeroProps> = ({
     const timer = window.setInterval(() => {
       setProgress((prev) => {
         if (prev + step >= 100) {
-          setActiveSlide((s) => (s + 1) % HERO_VIDEO_SLIDES.length);
+          setActiveSlide((s) => (s + 1) % LUMEN_SLIDES.length);
           return 0;
         }
         return prev + step;
@@ -114,7 +113,7 @@ export const Hero: React.FC<HeroProps> = ({
     return () => window.clearInterval(timer);
   }, [activeSlide, isPlaying]);
 
-  // Lightweight 60fps mobile-safe ambient light & gold-leaf particle layer (zero WebGL hang)
+  // Feather-light ambient floating golden dust motes (60fps mobile-safe)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -134,85 +133,78 @@ export const Hero: React.FC<HeroProps> = ({
     resize();
     window.addEventListener('resize', resize);
 
-    const count = isMobile ? 22 : 48;
-    const particles = Array.from({ length: count }, () => ({
+    const motes = Array.from({ length: isMobile ? 16 : 34 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 0.9 + Math.random() * (isMobile ? 2.0 : 2.6),
-      vx: 0.14 + Math.random() * 0.42,
-      vy: -0.28 + Math.random() * 0.4,
-      alpha: 0.18 + Math.random() * 0.5,
+      r: 0.7 + Math.random() * 1.9,
+      vx: 0.08 + Math.random() * 0.25,
+      vy: -0.2 + Math.random() * 0.28,
+      alpha: 0.14 + Math.random() * 0.36,
       phase: Math.random() * Math.PI * 2,
     }));
 
-    let rafId = 0;
+    let raf = 0;
     const draw = (t: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const tint = HERO_VIDEO_SLIDES[activeSlide]?.particleTint;
-      const baseColor =
-        tint === 'gold'
-          ? [235, 196, 108]
-          : tint === 'plaster'
-          ? [248, 240, 228]
-          : [255, 224, 178];
-
-      for (const p of particles) {
+      for (const m of motes) {
         if (isPlaying) {
-          p.x += p.vx;
-          p.y += p.vy + Math.sin(t * 0.0009 + p.phase) * 0.12;
+          m.x += m.vx;
+          m.y += m.vy + Math.sin(t * 0.0008 + m.phase) * 0.08;
         }
-        if (p.x > canvas.width + 12) p.x = -12;
-        if (p.y > canvas.height + 12) p.y = -12;
-        if (p.y < -12) p.y = canvas.height + 12;
+        if (m.x > canvas.width + 8) m.x = -8;
+        if (m.y > canvas.height + 8) m.y = -8;
+        if (m.y < -8) m.y = canvas.height + 8;
 
-        const twinkle = 0.55 + 0.45 * Math.sin(t * 0.0026 + p.phase);
-        const a = Math.min(0.85, p.alpha * twinkle * (tint === 'gold' ? 1.25 : 0.8));
-
+        const twinkle = 0.5 + 0.5 * Math.sin(t * 0.0022 + m.phase);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${baseColor[0]}, ${baseColor[1]}, ${baseColor[2]}, ${a})`;
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(218, 186, 118, ${m.alpha * twinkle})`;
         ctx.fill();
       }
-      rafId = requestAnimationFrame(draw);
+      raf = requestAnimationFrame(draw);
     };
+    raf = requestAnimationFrame(draw);
 
-    rafId = requestAnimationFrame(draw);
     return () => {
-      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [activeSlide, isPlaying]);
-
-  const handlePrimaryCta = () => {
-    if (onSelectCategory) onSelectCategory(slide.category);
-    onExploreGallery();
-  };
+  }, [isPlaying]);
 
   const selectSlide = (idx: number) => {
     setActiveSlide(idx);
     setProgress(0);
   };
 
+  const handleEnterGallery = () => {
+    if (onSelectCategory) onSelectCategory(slide.category);
+    onExploreGallery();
+  };
+
+  const scrollToJourney = () => {
+    const el = document.getElementById('our-journey');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <section className="relative bg-[#120C09] text-[#FAF7F2] overflow-hidden">
-      {/* Full-Page Video-Style Background Slideshow */}
-      <div className="relative min-h-[82svh] sm:min-h-[88svh] lg:min-h-[calc(100svh-96px)] max-h-[960px] w-full flex flex-col justify-between overflow-hidden">
-        {/* 3 Distinct Continuous Motion Background Films */}
-        {HERO_VIDEO_SLIDES.map((s, idx) => {
+    <section className="relative bg-[#0D0B0A] text-[#F4EFE8] overflow-hidden">
+      {/* Full-Viewport Museum Entrance Stage */}
+      <div className="relative min-h-[86svh] sm:min-h-[92svh] lg:min-h-[calc(100svh-96px)] max-h-[980px] w-full flex flex-col justify-between overflow-hidden">
+        {/* 3 Cross-Fading Atmospheric Background Film Scenes */}
+        {LUMEN_SLIDES.map((s, idx) => {
           const isCurrent = idx === activeSlide;
           return (
             <div
               key={s.id}
               aria-hidden={!isCurrent}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+              className={`absolute inset-0 transition-opacity duration-1200 ease-out ${
                 isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
               }`}
             >
               <img
-                key={`${s.id}-${isCurrent ? 'active' : 'idle'}`}
-                src={resolveAssetUrl(s.sceneImage)}
-                alt={s.headline}
+                key={`${s.id}-${isCurrent ? 'play' : 'idle'}`}
+                src={resolveAssetUrl(s.image)}
+                alt={`${s.titleLine1} ${s.titleItalic}`}
                 className={`w-full h-full object-cover object-center ${
                   isCurrent ? s.kenClass : ''
                 }`}
@@ -223,95 +215,91 @@ export const Hero: React.FC<HeroProps> = ({
           );
         })}
 
-        {/* Mobile-safe 60fps sunlit gold & dust particle layer */}
+        {/* Subtle Floating Gold Dust Canvas */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none z-10"
         />
 
-        {/* Cinema Contrast Scrims + Subtle Film Grain */}
+        {/* Deep Lumen Gallery Radial Vignette & Vertical Scrims */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0F0906]/90 via-[#0F0906]/58 to-[#0F0906]/25 z-10 pointer-events-none"
+          className="absolute inset-0 bg-[#0D0B0A]/58 z-10 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0F0906]/92 via-transparent to-[#0F0906]/40 z-10 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-t from-[#0D0B0A] via-transparent to-[#0D0B0A]/70 z-10 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 film-grain-overlay opacity-50 z-10 pointer-events-none"
-        />
-        {/* Periodic warm sunlight shimmer sweep */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 w-44 bg-gradient-to-r from-transparent via-[#F6DFB0]/14 to-transparent animate-light-sweep z-10 pointer-events-none"
+          className="absolute inset-0 film-grain-overlay opacity-45 z-10 pointer-events-none"
         />
 
         {/* Top Breathing Space */}
-        <div className="h-10 sm:h-14 relative z-20 shrink-0" />
+        <div className="h-14 sm:h-16 relative z-20 shrink-0" />
 
-        {/* Foreground Content Overlay (Crisp, Editorial, Uncluttered) */}
-        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="max-w-2xl space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.28em] font-medium text-[#C9A86A]">
-              {slide.kicker}
-            </p>
+        {/* Centered Monumental Museum Title (Lumen Artspace Signature) */}
+        <div className="relative z-20 max-w-4xl mx-auto px-5 sm:px-8 text-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-6"
+            >
+              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] font-medium text-[#C9A86A]">
+                {slide.eyebrow}
+              </p>
 
-            <h1 className="font-serif text-[42px] sm:text-[60px] lg:text-[74px] font-normal leading-[1.01] tracking-[-0.02em] text-[#FAF7F2] text-balance">
-              {slide.headline}
-            </h1>
+              <h1 className="font-serif text-[46px] sm:text-[72px] lg:text-[90px] font-light leading-[0.98] tracking-[-0.025em] text-[#F4EFE8] text-balance">
+                <span className="block">{slide.titleLine1}</span>
+                <span className="block italic text-[#EED9C4] font-light">{slide.titleItalic}</span>
+              </h1>
 
-            <p className="text-sm sm:text-[16px] text-[#F5E6D8]/86 font-light leading-relaxed max-w-xl">
-              {slide.subline}
-            </p>
+              <p className="text-xs sm:text-[15px] text-[#F4EFE8]/78 font-light leading-relaxed max-w-xl mx-auto">
+                {slide.subtitle}
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <button
-                type="button"
-                onClick={handlePrimaryCta}
-                className="px-7 py-3.5 bg-[#E8A08A] hover:bg-[#d88972] text-[#1A0F0A] text-xs font-semibold tracking-wide transition-colors flex items-center gap-2.5 cursor-pointer shadow-xl group whitespace-nowrap"
-              >
-                <span>{slide.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-6 pt-3">
+                <button
+                  type="button"
+                  onClick={handleEnterGallery}
+                  className="px-8 py-3.5 bg-[#F4EFE8] hover:bg-[#E8A08A] text-[#0D0B0A] text-xs font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center gap-2.5 cursor-pointer"
+                >
+                  <span>{slide.ctaLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenVisualizer(featuredProduct)}
-                className="px-6 py-3.5 bg-[#FAF7F2]/10 hover:bg-[#FAF7F2]/20 border border-white/30 text-[#FAF7F2] text-xs font-semibold tracking-wide transition-colors flex items-center gap-2 cursor-pointer backdrop-blur-sm whitespace-nowrap"
-              >
-                <Eye className="w-3.5 h-3.5 text-[#C9A86A]" />
-                <span>Try on Your Wall</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenCustomStudio}
-                className="text-xs font-medium text-[#F5E6D8]/90 hover:text-[#E8A08A] inline-flex items-center gap-1.5 underline underline-offset-8 decoration-[#C9A86A]/70 cursor-pointer transition-colors whitespace-nowrap"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#C9A86A]" />
-                <span>Custom Commission</span>
-              </button>
-            </div>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenVisualizer(featuredProduct)}
+                  className="text-xs uppercase tracking-[0.2em] font-medium text-[#F4EFE8]/88 hover:text-[#C9A86A] underline underline-offset-8 decoration-[#C9A86A]/65 transition-colors cursor-pointer"
+                >
+                  Try on Your Wall
+                </button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Bottom 3-Video Film Timeline Strip + Play/Pause Control */}
-        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pb-8 pt-12">
-          <div className="flex items-end justify-between gap-6 border-t border-white/18 pt-4">
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 flex-1 max-w-2xl">
-              {HERO_VIDEO_SLIDES.map((s, idx) => {
+        {/* Minimalist Bottom Exhibition Bar (Chapters + Scroll Cue + Pause) */}
+        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pb-8 pt-10">
+          <div className="border-t border-white/15 pt-4 flex items-center justify-between gap-6">
+            {/* 3 Hairline Slide Progress Selectors */}
+            <div className="grid grid-cols-3 gap-4 sm:gap-8 flex-1 max-w-md">
+              {LUMEN_SLIDES.map((s, idx) => {
                 const isActive = idx === activeSlide;
                 return (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => selectSlide(idx)}
-                    className="group text-left space-y-2 cursor-pointer focus-visible:outline-none"
+                    className="text-left space-y-1.5 cursor-pointer group focus-visible:outline-none"
                   >
-                    <div className="h-[2px] w-full bg-white/22 overflow-hidden">
+                    <div className="h-[1px] w-full bg-white/22 overflow-hidden">
                       <div
                         className="h-full bg-[#C9A86A] transition-[width] duration-75 ease-linear"
                         style={{
@@ -319,19 +307,17 @@ export const Hero: React.FC<HeroProps> = ({
                         }}
                       />
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] sm:text-xs whitespace-nowrap">
+                    <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap">
                       <span
                         className={`font-mono tabular-nums ${
-                          isActive ? 'text-[#C9A86A]' : 'text-white/50 group-hover:text-white/80'
+                          isActive ? 'text-[#C9A86A]' : 'text-white/40 group-hover:text-white/75'
                         }`}
                       >
                         {s.index}
                       </span>
                       <span
-                        className={`truncate transition-colors ${
-                          isActive
-                            ? 'text-[#FAF7F2] font-medium'
-                            : 'text-white/60 group-hover:text-white/90'
+                        className={`hidden sm:inline ${
+                          isActive ? 'text-[#F4EFE8]' : 'text-white/45 group-hover:text-white/80'
                         }`}
                       >
                         {s.label}
@@ -342,48 +328,30 @@ export const Hero: React.FC<HeroProps> = ({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsPlaying((p) => !p)}
-              aria-label={isPlaying ? 'Pause background reel' : 'Play background reel'}
-              className="w-10 h-10 bg-black/35 hover:bg-black/55 border border-white/25 hover:border-[#C9A86A] text-[#FAF7F2] flex items-center justify-center transition-colors cursor-pointer shrink-0 backdrop-blur-sm"
-            >
-              {isPlaying ? (
-                <Pause className="w-4 h-4" />
-              ) : (
-                <Play className="w-4 h-4 fill-[#C9A86A] text-[#C9A86A] ml-0.5" />
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
+            {/* Right Controls: Quiet Scroll Cue + Play/Pause */}
+            <div className="flex items-center gap-4 shrink-0">
+              <button
+                type="button"
+                onClick={scrollToJourney}
+                className="hidden md:inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-[#F4EFE8]/70 hover:text-[#C9A86A] transition-colors cursor-pointer"
+              >
+                <span>Our Journey</span>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </button>
 
-      {/* Slim Espresso Guarantee Ribbon */}
-      <div className="bg-[#1F130D] text-[#F5E6D8] border-t border-[#C9A86A]/25">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-4 grid grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A] block">
-              Handcrafted in Studio
-            </span>
-            <span className="text-[#FAF7F2]/75 font-light">Original palette-knife relief</span>
-          </div>
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A] block">
-              380 GSM Belgian Linen
-            </span>
-            <span className="text-[#FAF7F2]/75 font-light">Museum-grade archival canvas</span>
-          </div>
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A] block">
-              24K Italian Gold Leaf
-            </span>
-            <span className="text-[#FAF7F2]/75 font-light">Signed certificate by HK</span>
-          </div>
-          <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C9A86A] block">
-              Wooden-Crate Delivery
-            </span>
-            <span className="text-[#FAF7F2]/75 font-light">Insured local &amp; global transit</span>
+              <button
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                aria-label={isPlaying ? 'Pause background scenes' : 'Play background scenes'}
+                className="w-9 h-9 border border-white/22 hover:border-[#C9A86A] text-[#F4EFE8] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isPlaying ? (
+                  <Pause className="w-3.5 h-3.5" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 fill-[#C9A86A] text-[#C9A86A] ml-0.5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
