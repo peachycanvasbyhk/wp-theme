@@ -1,66 +1,54 @@
 import React from 'react';
-import { Star } from 'lucide-react';
 import { TESTIMONIALS } from '../data/products';
 
 export const CollectorReviews: React.FC = () => {
   return (
-    <section id="reviews" className="py-16 lg:py-24 bg-[#F2EDE7] relative overflow-hidden">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
-        
-        {/* Section Header */}
-        <div className="max-w-2xl mx-auto text-center space-y-3 mb-14">
-          <div className="text-xs uppercase tracking-[0.25em] font-semibold text-[#E8A08A]">
-            Collector Experiences
+    <section
+      id="reviews"
+      className="py-24 lg:py-32 bg-[#FAF8F4] text-[#1C1714] border-b border-[#E7E0D7]"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E7E0D7] pb-8">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+              Collector Reflections
+            </p>
+            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#1C1714]">
+              Voices from <span className="italic text-[#9E7F47]">Residences</span>
+            </h2>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12]">
-            Adorning Distinguished Residences Worldwide.
-          </h2>
-          <p className="text-xs sm:text-sm text-[#3D2B22]/80">
-            Read unprompted reflections from collectors who brought Peachy Canvas original artworks into their homes.
+          <p className="text-xs text-[#6E6359] max-w-xs">
+            Notes from collectors living with Peachy Canvas original works worldwide.
           </p>
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        {/* Hairline-separated editorial pull-quotes */}
+        <div className="divide-y divide-[#E7E0D7]">
           {TESTIMONIALS.map((t, idx) => (
             <div
               key={idx}
-              className="bg-white p-7 rounded-2xl border border-[#D9B8A0]/70 shadow-xs flex flex-col justify-between space-y-5"
+              className="py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-baseline"
             >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center text-amber-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-[#C9A86A] text-[#C9A86A]" />
-                    ))}
-                  </div>
-                  <span className="text-[11px] text-[#A88874] font-medium">Verified Collector</span>
+              <div className="lg:col-span-3 space-y-1">
+                <div className="text-xs font-medium tracking-[0.14em] uppercase text-[#9E7F47]">
+                  {t.author}
                 </div>
-
-                <p className="text-sm text-[#3D2B22] italic font-serif leading-relaxed">
-                  "{t.quote}"
-                </p>
+                <div className="text-xs text-[#6E6359]">{t.location}</div>
               </div>
 
-              <div className="pt-4 border-t border-[#F5E6D8] flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-[#2B1A12]">{t.author}</div>
-                  <div className="text-[11px] text-[#A88874]">{t.location}</div>
-                </div>
+              <blockquote className="lg:col-span-7 font-serif text-2xl sm:text-[28px] font-light italic leading-[1.4] text-[#1C1714]">
+                &ldquo;{t.quote}&rdquo;
+              </blockquote>
 
-                <div className="text-right">
-                  <span className="text-[10px] uppercase tracking-wider text-[#E8A08A] font-bold block">
-                    Acquired Piece
-                  </span>
-                  <span className="text-xs font-semibold text-[#2B1A12]">
-                    {t.piece}
-                  </span>
-                </div>
+              <div className="lg:col-span-2 lg:text-right text-[11px] text-[#6E6359]">
+                <span className="block uppercase tracking-[0.18em] text-[9px] text-[#8E8276] mb-0.5">
+                  Acquired
+                </span>
+                <span className="font-serif text-sm text-[#1C1714]">{t.piece}</span>
               </div>
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );

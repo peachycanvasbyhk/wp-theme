@@ -26,8 +26,8 @@ const FEATURED_SPECS: FeaturedWorkSpec[] = [
     id: 'pc-usri-yusra-obsidian',
     num: '01',
     subtitle: '24K Gold Leaf · Sculpted Thuluth Relief',
-    frameHex: '#C9A86A',
-    glowTint: 'rgba(201, 168, 106, 0.22)',
+    frameHex: '#9E7F47',
+    glowTint: 'rgba(158, 127, 71, 0.12)',
     year: '2026',
   },
   {
@@ -35,7 +35,7 @@ const FEATURED_SPECS: FeaturedWorkSpec[] = [
     num: '02',
     subtitle: 'Botanical Plaster · Ivory & Brass Leaf',
     frameHex: '#2C1E16',
-    glowTint: 'rgba(232, 160, 138, 0.24)',
+    glowTint: 'rgba(201, 125, 99, 0.12)',
     year: '2026',
   },
   {
@@ -43,7 +43,7 @@ const FEATURED_SPECS: FeaturedWorkSpec[] = [
     num: '03',
     subtitle: 'Mineral Impasto · Layered Palette Knife',
     frameHex: '#8C6239',
-    glowTint: 'rgba(186, 145, 106, 0.22)',
+    glowTint: 'rgba(158, 127, 71, 0.1)',
     year: '2026',
   },
   {
@@ -51,15 +51,15 @@ const FEATURED_SPECS: FeaturedWorkSpec[] = [
     num: '04',
     subtitle: 'Sacred Script · Olive Gypsum Texture',
     frameHex: '#B8924E',
-    glowTint: 'rgba(154, 168, 130, 0.2)',
+    glowTint: 'rgba(130, 145, 110, 0.12)',
     year: '2026',
   },
   {
-    id: 'pc-fabi-ayyi-ar-rahman',
+    id: 'pc-allahumma-barik-botanical-vein',
     num: '05',
-    subtitle: 'Calligraphy · Hand-Burnished Gold Foil',
+    subtitle: 'Calligraphy · Sculpted Botanical Relief',
     frameHex: '#1D140F',
-    glowTint: 'rgba(201, 168, 106, 0.25)',
+    glowTint: 'rgba(158, 127, 71, 0.11)',
     year: '2026',
   },
   {
@@ -67,18 +67,9 @@ const FEATURED_SPECS: FeaturedWorkSpec[] = [
     num: '06',
     subtitle: 'Earth Texture · Raw Belgian Linen',
     frameHex: '#9A6F4C',
-    glowTint: 'rgba(217, 184, 160, 0.22)',
+    glowTint: 'rgba(186, 145, 106, 0.12)',
     year: '2026',
   },
-];
-
-const MARQUEE_PHRASES = [
-  'Selected Works by HK',
-  'Sculpted Plaster Relief',
-  '24K Italian Gold Leaf',
-  'Original Belgian Linen',
-  'Signed Certificate of Authenticity',
-  'Custom Wooden-Crate Delivery',
 ];
 
 function formatPrice(product: Product, currency: Currency): string {
@@ -109,9 +100,9 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
   return (
     <section
       id="selected-works"
-      className="relative bg-[#140D0A] text-[#FAF7F2] overflow-hidden border-y border-[#C9A86A]/30"
+      className="relative bg-[#FAF8F4] text-[#1C1714] overflow-hidden border-b border-[#E7E0D7]"
     >
-      {/* Dynamic Ambient Radial Light Reactive to Active Work (Pure CSS, Zero WebGL Hang) */}
+      {/* Subtle Light-Mode Ambient Tint Reactive to Active Artwork */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none transition-all duration-700"
@@ -120,49 +111,32 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
         }}
       />
 
-      {/* Continuous Kinetic Studio Marquee Strip (Inspired by Awwwards Creative Portfolios) */}
-      <div className="border-b border-white/12 py-3.5 overflow-hidden bg-black/20">
-        <div className="animate-marquee">
-          {[...MARQUEE_PHRASES, ...MARQUEE_PHRASES].map((phrase, idx) => (
-            <span
-              key={`${phrase}-${idx}`}
-              className="mx-8 text-[11px] sm:text-xs uppercase tracking-[0.28em] font-medium text-[#C9A86A]/85 whitespace-nowrap inline-flex items-center gap-6"
-            >
-              <span>{phrase}</span>
-              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#E8A08A]/70" />
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Interactive Exhibition Stage */}
-      <div className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 lg:py-28">
         {/* Section Editorial Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-white/12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-[#E7E0D7]">
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.28em] font-medium text-[#C9A86A]">
+            <p className="text-[11px] uppercase tracking-[0.28em] font-medium text-[#9E7F47]">
               Portfolio Exhibition · Interactive Index
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal text-[#FAF7F2] leading-[1.04]">
-              Selected Studio Works
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-light text-[#1C1714] leading-[1.04]">
+              Selected Studio <span className="italic text-[#9E7F47]">Works</span>
             </h2>
           </div>
 
-          <div className="text-xs text-[#F5E6D8]/70 font-light flex items-center gap-4">
-            <span className="font-mono tabular-nums text-[#C9A86A]">
+          <div className="text-xs text-[#6E6359] flex items-center gap-4">
+            <span className="font-mono tabular-nums text-[#9E7F47] font-medium">
               {activeEntry.num} / 0{entries.length}
             </span>
-            <span aria-hidden="true" className="opacity-35">
+            <span aria-hidden="true" className="opacity-40">
               ·
             </span>
             <span>Hover or tap a work to preview</span>
           </div>
         </div>
 
-        {/* Asymmetric Split: Oversized Kinetic Works Index Left · Fluid Animated Preview Frame Right */}
+        {/* Asymmetric Split: Numbered Index Left · Uncropped Framed Preview Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-10 items-start">
-          {/* LEFT: Numbered Interactive Exhibition Rows */}
-          <div className="lg:col-span-7 divide-y divide-white/12 border-b border-white/12">
+          <div className="lg:col-span-7 divide-y divide-[#E7E0D7] border-b border-[#E7E0D7]">
             {entries.map((entry, idx) => {
               const isActive = idx === activeIndex;
               return (
@@ -187,22 +161,22 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
                   <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
                     <span
                       className={`font-mono tabular-nums text-xs sm:text-sm transition-colors shrink-0 ${
-                        isActive ? 'text-[#E8A08A]' : 'text-white/40 group-hover:text-[#C9A86A]'
+                        isActive ? 'text-[#9E7F47] font-medium' : 'text-[#9B9084] group-hover:text-[#9E7F47]'
                       }`}
                     >
                       {entry.num}
                     </span>
                     <div className="min-w-0 space-y-1">
                       <h3
-                        className={`font-serif text-2xl sm:text-3xl lg:text-[34px] font-normal leading-tight transition-all duration-300 truncate ${
+                        className={`font-serif text-2xl sm:text-3xl lg:text-[34px] font-light leading-tight transition-all duration-300 truncate ${
                           isActive
-                            ? 'text-[#FAF7F2] translate-x-1.5'
-                            : 'text-[#FAF7F2]/60 group-hover:text-[#FAF7F2]/90 group-hover:translate-x-1'
+                            ? 'text-[#1C1714] translate-x-1.5'
+                            : 'text-[#6E6359] group-hover:text-[#1C1714] group-hover:translate-x-1'
                         }`}
                       >
                         {entry.product.title}
                       </h3>
-                      <p className="text-[11px] sm:text-xs text-[#F5E6D8]/58 font-light truncate">
+                      <p className="text-[11px] sm:text-xs text-[#6E6359] truncate">
                         {entry.subtitle} · {entry.product.dimensions} · {entry.year}
                       </p>
                     </div>
@@ -211,7 +185,7 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
                   <div className="flex items-center gap-4 shrink-0">
                     <span
                       className={`hidden sm:inline font-mono tabular-nums text-xs transition-colors ${
-                        isActive ? 'text-[#C9A86A]' : 'text-white/45'
+                        isActive ? 'text-[#9E7F47] font-medium' : 'text-[#8E8276]'
                       }`}
                     >
                       {formatPrice(entry.product, currency)}
@@ -219,8 +193,8 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
                     <span
                       className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-300 ${
                         isActive
-                          ? 'bg-[#E8A08A] border-[#E8A08A] text-[#1A0F0A] rotate-0 scale-105'
-                          : 'border-white/20 text-white/60 -rotate-12 group-hover:border-[#C9A86A] group-hover:text-[#C9A86A]'
+                          ? 'bg-[#1C1714] border-[#1C1714] text-white rotate-0 scale-105'
+                          : 'border-[#D5CCC0] text-[#6E6359] -rotate-12 group-hover:border-[#9E7F47] group-hover:text-[#9E7F47]'
                       }`}
                     >
                       <ArrowUpRight className="w-4 h-4" />
@@ -231,46 +205,43 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
             })}
           </div>
 
-          {/* RIGHT: Sticky Animated Gallery Frame Preview */}
+          {/* RIGHT: Sticky Uncropped Museum Mat Frame Preview */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center lg:items-end">
-            <div className="w-full max-w-[400px] space-y-5">
-              <div className="relative aspect-[4/5] w-full flex items-center justify-center">
+            <div className="w-full max-w-[420px] space-y-5">
+              <div className="h-[340px] sm:h-[420px] w-full flex items-center justify-center">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeEntry.product.id}
-                    initial={{ opacity: 0, scale: 0.94, rotate: -1.5, y: 14 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
-                    exit={{ opacity: 0, scale: 1.03, rotate: 1, y: -12 }}
-                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full h-full cursor-pointer group"
+                    initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 1.02, y: -10 }}
+                    transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                    className="w-full h-full cursor-pointer group flex items-center justify-center"
                     onClick={() => onSelectProduct(activeEntry.product)}
                   >
                     <div
-                      className="w-full h-full p-[12px] shadow-[0_38px_72px_-16px_rgba(0,0,0,0.82)] transition-transform duration-500 group-hover:scale-[1.015]"
+                      className="max-w-full max-h-full p-[10px] bg-white shadow-[0_28px_56px_-20px_rgba(28,23,20,0.28)] transition-transform duration-500 group-hover:scale-[1.015]"
                       style={{
-                        backgroundColor: activeEntry.frameHex,
+                        border: `8px solid ${activeEntry.frameHex}`,
                       }}
                     >
-                      <div className="relative w-full h-full bg-[#FAF7F2] p-2.5 overflow-hidden">
-                        <img
-                          src={resolveAssetUrl(activeEntry.product.image)}
-                          alt={activeEntry.product.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
+                      <img
+                        src={resolveAssetUrl(activeEntry.product.image)}
+                        alt={activeEntry.product.title}
+                        className="max-h-[360px] max-w-[350px] w-auto h-auto object-contain block"
+                        referrerPolicy="no-referrer"
+                      />
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              {/* Preview Metadata + Instant Action Row */}
               <div className="flex items-center justify-between gap-3 pt-1">
                 <div className="min-w-0">
-                  <div className="font-serif text-xl text-[#FAF7F2] truncate">
+                  <div className="font-serif text-xl text-[#1C1714] truncate">
                     {activeEntry.product.title}
                   </div>
-                  <div className="text-xs text-[#C9A86A] font-mono tabular-nums">
+                  <div className="text-xs text-[#9E7F47] font-mono tabular-nums font-medium">
                     {formatPrice(activeEntry.product, currency)} · {activeEntry.product.dimensions}
                   </div>
                 </div>
@@ -280,7 +251,7 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
                 <button
                   type="button"
                   onClick={() => onSelectProduct(activeEntry.product)}
-                  className="py-3 px-4 bg-[#E8A08A] hover:bg-[#d88972] text-[#1A0F0A] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="py-3 px-4 bg-[#1C1714] hover:bg-[#9E7F47] text-white text-xs font-medium uppercase tracking-[0.14em] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <span>Inspect Work</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -288,9 +259,9 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
                 <button
                   type="button"
                   onClick={() => onOpenVisualizer(activeEntry.product)}
-                  className="py-3 px-4 bg-white/8 hover:bg-white/16 border border-white/20 text-[#FAF7F2] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="py-3 px-4 bg-white hover:bg-[#F3EEE6] border border-[#D8CFC3] text-[#1C1714] text-xs font-medium uppercase tracking-[0.12em] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <Eye className="w-3.5 h-3.5 text-[#C9A86A]" />
+                  <Eye className="w-3.5 h-3.5 text-[#9E7F47]" />
                   <span>Try on Wall</span>
                 </button>
               </div>
@@ -298,23 +269,23 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
           </div>
         </div>
 
-        {/* Bottom 3 Offset Studio Discovery Cards (Playful Kinetic Spring Cards) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-16 pt-12 border-t border-white/12">
+        {/* Bottom 3 Light-Mode Discovery Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-16 pt-12 border-t border-[#E7E0D7]">
           <motion.button
             type="button"
-            whileHover={{ y: -4 }}
+            whileHover={{ y: -3 }}
             transition={{ duration: 0.25 }}
             onClick={() => {
               const el = document.getElementById('collection');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="text-left p-6 bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 transition-colors cursor-pointer space-y-2"
+            className="text-left p-6 bg-white hover:shadow-[0_18px_40px_-26px_rgba(28,23,20,0.2)] border border-[#E7E0D7] transition-all cursor-pointer space-y-2"
           >
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[#C9A86A] font-medium">
+            <div className="text-[11px] uppercase tracking-[0.22em] text-[#9E7F47] font-medium">
               Full Catalog
             </div>
-            <div className="font-serif text-2xl text-[#FAF7F2]">Browse {products.length} Originals</div>
-            <p className="text-xs text-[#F5E6D8]/70 font-light leading-relaxed">
+            <div className="font-serif text-2xl text-[#1C1714]">Browse {products.length} Originals</div>
+            <p className="text-xs text-[#6E6359] leading-relaxed">
               Filter by sacred calligraphy, botanical reliefs, or coastal mineral impasto with live
               framing.
             </p>
@@ -322,33 +293,33 @@ export const MimomExhibitionShowcase: React.FC<MimomExhibitionShowcaseProps> = (
 
           <motion.button
             type="button"
-            whileHover={{ y: -4 }}
+            whileHover={{ y: -3 }}
             transition={{ duration: 0.25 }}
             onClick={onOpenCustomStudio}
-            className="text-left p-6 bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 transition-colors cursor-pointer space-y-2"
+            className="text-left p-6 bg-white hover:shadow-[0_18px_40px_-26px_rgba(28,23,20,0.2)] border border-[#E7E0D7] transition-all cursor-pointer space-y-2"
           >
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[#E8A08A] font-medium inline-flex items-center gap-1.5">
+            <div className="text-[11px] uppercase tracking-[0.22em] text-[#C97D63] font-medium inline-flex items-center gap-1.5">
               <Sparkles className="w-3 h-3" />
               <span>Bespoke Commission</span>
             </div>
-            <div className="font-serif text-2xl text-[#FAF7F2]">Paint Your Exact Vision</div>
-            <p className="text-xs text-[#F5E6D8]/70 font-light leading-relaxed">
+            <div className="font-serif text-2xl text-[#1C1714]">Paint Your Exact Vision</div>
+            <p className="text-xs text-[#6E6359] leading-relaxed">
               Request any verse, palette match, or oversized wall proportion painted directly by HK.
             </p>
           </motion.button>
 
           <motion.button
             type="button"
-            whileHover={{ y: -4 }}
+            whileHover={{ y: -3 }}
             transition={{ duration: 0.25 }}
             onClick={() => onOpenVisualizer(activeEntry.product)}
-            className="text-left p-6 bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 transition-colors cursor-pointer space-y-2"
+            className="text-left p-6 bg-white hover:shadow-[0_18px_40px_-26px_rgba(28,23,20,0.2)] border border-[#E7E0D7] transition-all cursor-pointer space-y-2"
           >
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[#C9A86A] font-medium">
+            <div className="text-[11px] uppercase tracking-[0.22em] text-[#9E7F47] font-medium">
               Interactive Preview
             </div>
-            <div className="font-serif text-2xl text-[#FAF7F2]">See It on Your Own Wall</div>
-            <p className="text-xs text-[#F5E6D8]/70 font-light leading-relaxed">
+            <div className="font-serif text-2xl text-[#1C1714]">See It on Your Own Wall</div>
+            <p className="text-xs text-[#6E6359] leading-relaxed">
               Upload your room photograph and test frame widths, colors, and sizes before ordering.
             </p>
           </motion.button>

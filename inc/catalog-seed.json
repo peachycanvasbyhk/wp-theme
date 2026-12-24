@@ -52,19 +52,6 @@
     "featured": true
   },
   {
-    "sku": "pc-fabi-ayyi-ar-rahman",
-    "title": "Fabi-Ayyi Ala-i Rabbikuma Tukadhdhiban — Blush & Taupe Gold Canvas",
-    "category": "calligraphy",
-    "categoryLabel": "Islamic Calligraphy",
-    "pricePKR": 29500,
-    "priceUSD": 150,
-    "dimensions": "30\" x 40\"",
-    "description": "Soaring vertical calligraphy from Surah Ar-Rahman painted over sweeping soft peach, clay rose, and muted amethyst acrylic washes.",
-    "story": "Hand-outlined in delicate metallic gold veins, this signature Peachy Canvas composition celebrates gratitude and divine blessings.",
-    "image": "/assets/clean/pc-fabi-ayyi-ar-rahman.jpg",
-    "featured": true
-  },
-  {
     "sku": "pc-ya-wadood-burgundy",
     "title": "Ya Wadood (\"The Most Loving\") — 24K Gold on Royal Burgundy",
     "category": "calligraphy",
@@ -351,19 +338,6 @@
     "featured": false
   },
   {
-    "sku": "pc-blush-botanical-waves",
-    "title": "Peachy Blush Waves & Sculpted Blooms — Signature Plaster",
-    "category": "botanical",
-    "categoryLabel": "3D Botanical Relief",
-    "pricePKR": 24500,
-    "priceUSD": 125,
-    "dimensions": "24\" x 36\"",
-    "description": "Our signature Peachy Canvas palette—sweeping pastel peach and ivory plaster waves adorned with 3D ivory blossoms.",
-    "story": "Embodies the warmth and gentle poise of Peachy Canvas by HK, effortlessly brightening soft beige and cream interiors.",
-    "image": "/assets/clean/pc-blush-botanical-waves.jpg",
-    "featured": false
-  },
-  {
     "sku": "pc-wildflower-meadow-sage",
     "title": "Wildflower Meadow — Olive Sage & Ivory Relief Canvas",
     "category": "botanical",
@@ -533,19 +507,6 @@
     "featured": false
   },
   {
-    "sku": "pc-olive-rainbow-arch",
-    "title": "Olive Branch & Rainbow Arch — Soft Cream Plaster",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 21500,
-    "priceUSD": 110,
-    "dimensions": "24\" x 36\"",
-    "description": "Sculpted olive green botanical stem overlapping concentric cream plaster rainbow arches beneath a sandstone sun.",
-    "story": "A fresh organic composition bringing calm earthy greens and warm architectural curves together.",
-    "image": "/assets/clean/pc-olive-rainbow-arch.jpg",
-    "featured": false
-  },
-  {
     "sku": "pc-terracotta-swirl-sun",
     "title": "Terracotta Sun & Swirling Sand — Minimalist Stucco",
     "category": "textured",
@@ -569,71 +530,6 @@
     "description": "Bold monochrome contrast pitting warm combed sand plaster ripples against deep matte obsidian relief.",
     "story": "Striking yet serene—tailored for contemporary black-and-beige architectural interiors.",
     "image": "/assets/clean/pc-obsidian-sand-waves.jpg",
-    "featured": false
-  },
-  {
-    "sku": "pc-noir-eclipse-arch",
-    "title": "Noir Eclipse & Fluted Arch — Architectural Plaster",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 24000,
-    "priceUSD": 122,
-    "dimensions": "24\" x 36\"",
-    "description": "Sculpted charcoal sun and deep textured black rainbow arch connected by sweeping fluted off-white ribbons.",
-    "story": "Graphic precision meets rich hand-troweled mineral texture.",
-    "image": "/assets/clean/pc-noir-eclipse-arch.jpg",
-    "featured": false
-  },
-  {
-    "sku": "pc-obsidian-silhouette-leaves",
-    "title": "Obsidian Foliage Silhouette — Matte Black & Limestone",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 23000,
-    "priceUSD": 118,
-    "dimensions": "24\" x 36\"",
-    "description": "Raised matte black botanical branch silhouetted across interlocking sandstone and chalk stucco planes.",
-    "story": "Bold contrast with refined botanical poise—ideal for hallways and minimalist living walls.",
-    "image": "/assets/clean/pc-obsidian-silhouette-leaves.jpg",
-    "featured": false
-  },
-  {
-    "sku": "pc-midnight-river-ochre",
-    "title": "Midnight River & Ochre Moon — Fluted Vertical Plaster",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 24500,
-    "priceUSD": 125,
-    "dimensions": "24\" x 36\"",
-    "description": "Vertical fluted cream pillars flowing alongside a sinuous obsidian river and warm ochre circular moon.",
-    "story": "Blends linear architectural fluting with organic curves and rich earth pigments.",
-    "image": "/assets/clean/pc-midnight-river-ochre.jpg",
-    "featured": false
-  },
-  {
-    "sku": "pc-obsidian-ridge-arch",
-    "title": "Obsidian Crest & Limestone Ribbons — Sculpted Arch",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 24000,
-    "priceUSD": 122,
-    "dimensions": "24\" x 36\"",
-    "description": "Dramatic diagonal obsidian stone corner embracing concentric fluted beige arches and warm sand relief.",
-    "story": "Designed as a striking modern statement that balances raw noir depth with soothing cream arcs.",
-    "image": "/assets/clean/pc-obsidian-ridge-arch.jpg",
-    "featured": false
-  },
-  {
-    "sku": "pc-ochre-rainbow-studio",
-    "title": "Alabaster & Ochre Crescent Stack — Minimalist Stucco",
-    "category": "textured",
-    "categoryLabel": "3D Textured Plaster",
-    "pricePKR": 22000,
-    "priceUSD": 112,
-    "dimensions": "24\" x 32\"",
-    "description": "Hand-troweled off-white plaster with sculpted camel & charcoal crescents and combed neutral rainbow curves.",
-    "story": "Subtle organic warmth that blends effortlessly into travertine, oak, and warm neutral living spaces.",
-    "image": "/assets/clean/pc-ochre-rainbow-studio.jpg",
     "featured": false
   }
 ]

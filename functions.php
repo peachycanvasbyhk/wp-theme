@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PEACHY_CANVAS_VERSION', '1.7.0' );
+define( 'PEACHY_CANVAS_VERSION', '2.2.0' );
 
 /**
  * Theme setup: supports, menus, WooCommerce gallery & thumbnails.
@@ -179,40 +179,84 @@ function peachy_canvas_get_or_create_category( $category_label, $category_slug )
 }
 
 /**
- * Seed / Synchronize all curated Peachy Canvas artworks into WooCommerce + Media Library.
+ * Count how many published WooCommerce products currently match our catalog seed SKUs.
  */
-function peachy_canvas_sync_woo_catalog( $force = false ) {
-	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) || ! function_exists( 'wc_get_product_id_by_sku' ) ) {
-		return array(
-			'status'  => 'skipped',
-			'created' => 0,
-			'updated' => 0,
-		);
-	}
-
+function peachy_canvas_get_seed_items() {
 	$seed_file = get_template_directory() . '/inc/catalog-seed.json';
 	if ( ! file_exists( $seed_file ) ) {
+		return array();
+	}
+	$raw_json = file_get_contents( $seed_file );
+	$items    = json_decode( $raw_json, true );
+	return is_array( $items ) ? $items : array();
+}
+
+function peachy_canvas_get_synced_woo_count( $items = null ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+		return 0;
+	}
+	if ( null === $items ) {
+		$items = peachy_canvas_get_seed_items();
+	}
+	$count = 0;
+	foreach ( $items as $item ) {
+		if ( empty( $item['sku'] ) ) {
+			continue;
+		}
+		$sku = 'peachy-' . sanitize_title( $item['sku'] );
+		$id  = wc_get_product_id_by_sku( $sku );
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			$count++;
+		}
+	}
+	return $count;
+}
+
+/**
+ * Import a single batch (or full set when $limit === 0) of artworks into WooCommerce + Media Library.
+ * Chunking prevents PHP 30s/60s timeouts on shared WordPress hosts when generating image thumbnails.
+ */
+function peachy_canvas_sync_woo_batch( $offset = 0, $limit = 4, $force = true ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) || ! function_exists( 'wc_get_product_id_by_sku' ) ) {
 		return array(
-			'status'  => 'missing_seed',
-			'created' => 0,
-			'updated' => 0,
+			'status'    => 'skipped',
+			'message'   => 'WooCommerce plugin is not active.',
+			'processed' => 0,
+			'total'     => 0,
+			'created'   => 0,
+			'updated'   => 0,
+			'done'      => true,
+			'errors'    => array( 'WooCommerce is not active.' ),
 		);
 	}
 
-	$raw_json = file_get_contents( $seed_file );
-	$items    = json_decode( $raw_json, true );
-	if ( ! is_array( $items ) || empty( $items ) ) {
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 180 );
+	}
+	@ini_set( 'memory_limit', '256M' );
+
+	$items = peachy_canvas_get_seed_items();
+	$total = count( $items );
+	if ( 0 === $total ) {
 		return array(
-			'status'  => 'invalid_seed',
-			'created' => 0,
-			'updated' => 0,
+			'status'    => 'missing_seed',
+			'message'   => 'inc/catalog-seed.json is missing or empty.',
+			'processed' => 0,
+			'total'     => 0,
+			'created'   => 0,
+			'updated'   => 0,
+			'done'      => true,
+			'errors'    => array( 'Catalog seed file missing.' ),
 		);
 	}
+
+	$offset = max( 0, (int) $offset );
+	$slice  = ( $limit > 0 ) ? array_slice( $items, $offset, (int) $limit, true ) : $items;
 
 	$store_currency = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'PKR';
 	$created_count  = 0;
 	$updated_count  = 0;
-	$valid_skus     = array();
+	$errors         = array();
 
 	$cat_slug_map = array(
 		'calligraphy' => 'islamic-calligraphy',
@@ -220,155 +264,183 @@ function peachy_canvas_sync_woo_catalog( $force = false ) {
 		'textured'    => '3d-plaster-oceans',
 	);
 
-	foreach ( $items as $index => $item ) {
+	foreach ( $slice as $index => $item ) {
 		if ( empty( $item['sku'] ) || empty( $item['title'] ) ) {
 			continue;
 		}
 
-		$sku          = 'peachy-' . sanitize_title( $item['sku'] );
-		$valid_skus[] = $sku;
-		$existing_id  = wc_get_product_id_by_sku( $sku );
+		try {
+			$sku         = 'peachy-' . sanitize_title( $item['sku'] );
+			$existing_id = wc_get_product_id_by_sku( $sku );
 
-		if ( $existing_id && ! $force ) {
-			$existing_product = wc_get_product( $existing_id );
-			if ( $existing_product && ! $existing_product->get_image_id() && ! empty( $item['image'] ) ) {
+			if ( $existing_id && ! $force ) {
+				$existing_product = wc_get_product( $existing_id );
+				if ( $existing_product && ! $existing_product->get_image_id() && ! empty( $item['image'] ) ) {
+					$img_id = peachy_canvas_sideload_theme_image( $item['image'], $item['title'] );
+					if ( $img_id ) {
+						$existing_product->set_image_id( $img_id );
+						$existing_product->save();
+						$updated_count++;
+					}
+				}
+				continue;
+			}
+
+			$wc_product = $existing_id ? wc_get_product( $existing_id ) : new WC_Product_Simple();
+			if ( ! $wc_product ) {
+				$wc_product = new WC_Product_Simple();
+			}
+
+			$price_val = ( 'USD' === $store_currency )
+				? (float) ( isset( $item['priceUSD'] ) ? $item['priceUSD'] : 120 )
+				: (float) ( isset( $item['pricePKR'] ) ? $item['pricePKR'] : 24500 );
+
+			$wc_product->set_name( sanitize_text_field( $item['title'] ) );
+			$wc_product->set_sku( $sku );
+			$wc_product->set_status( 'publish' );
+			$wc_product->set_catalog_visibility( 'visible' );
+			$wc_product->set_regular_price( (string) $price_val );
+			$wc_product->set_price( (string) $price_val );
+			$wc_product->set_manage_stock( false );
+			$wc_product->set_stock_status( 'instock' );
+			$wc_product->set_featured( ! empty( $item['featured'] ) );
+			$wc_product->set_menu_order( $index + 1 );
+
+			if ( ! empty( $item['description'] ) ) {
+				$wc_product->set_short_description( wp_kses_post( $item['description'] ) );
+			}
+			if ( ! empty( $item['story'] ) ) {
+				$wc_product->set_description( wp_kses_post( $item['story'] ) );
+			} elseif ( ! empty( $item['description'] ) ) {
+				$wc_product->set_description( wp_kses_post( $item['description'] ) );
+			}
+
+			$cat_key   = isset( $item['category'] ) ? sanitize_key( $item['category'] ) : 'textured';
+			$cat_label = isset( $item['categoryLabel'] ) ? $item['categoryLabel'] : '3D Plaster & Oceans';
+			$cat_slug  = isset( $cat_slug_map[ $cat_key ] ) ? $cat_slug_map[ $cat_key ] : sanitize_title( $cat_label );
+			$term_id   = peachy_canvas_get_or_create_category( $cat_label, $cat_slug );
+			if ( $term_id ) {
+				$wc_product->set_category_ids( array( $term_id ) );
+			}
+
+			if ( ! empty( $item['dimensions'] ) && class_exists( 'WC_Product_Attribute' ) ) {
+				$attr = new WC_Product_Attribute();
+				$attr->set_name( 'dimensions' );
+				$attr->set_options( array( sanitize_text_field( $item['dimensions'] ) ) );
+				$attr->set_visible( true );
+				$attr->set_variation( false );
+				$wc_product->set_attributes( array( $attr ) );
+			}
+
+			if ( ! empty( $item['image'] ) ) {
 				$img_id = peachy_canvas_sideload_theme_image( $item['image'], $item['title'] );
 				if ( $img_id ) {
-					$existing_product->set_image_id( $img_id );
-					$existing_product->save();
-					$updated_count++;
+					$wc_product->set_image_id( $img_id );
+				} else {
+					$errors[] = 'Image missing/unwritable for ' . $sku;
 				}
 			}
-			continue;
-		}
 
-		$wc_product = $existing_id ? wc_get_product( $existing_id ) : new WC_Product_Simple();
-		if ( ! $wc_product ) {
-			$wc_product = new WC_Product_Simple();
-		}
-
-		$price_val = ( 'USD' === $store_currency )
-			? (float) ( isset( $item['priceUSD'] ) ? $item['priceUSD'] : 120 )
-			: (float) ( isset( $item['pricePKR'] ) ? $item['pricePKR'] : 24500 );
-
-		$wc_product->set_name( sanitize_text_field( $item['title'] ) );
-		$wc_product->set_sku( $sku );
-		$wc_product->set_status( 'publish' );
-		$wc_product->set_catalog_visibility( 'visible' );
-		$wc_product->set_regular_price( (string) $price_val );
-		$wc_product->set_price( (string) $price_val );
-		$wc_product->set_manage_stock( false );
-		$wc_product->set_stock_status( 'instock' );
-		$wc_product->set_featured( ! empty( $item['featured'] ) );
-		$wc_product->set_menu_order( $index + 1 );
-
-		if ( ! empty( $item['description'] ) ) {
-			$wc_product->set_short_description( wp_kses_post( $item['description'] ) );
-		}
-		if ( ! empty( $item['story'] ) ) {
-			$wc_product->set_description( wp_kses_post( $item['story'] ) );
-		} elseif ( ! empty( $item['description'] ) ) {
-			$wc_product->set_description( wp_kses_post( $item['description'] ) );
-		}
-
-		$cat_key   = isset( $item['category'] ) ? sanitize_key( $item['category'] ) : 'textured';
-		$cat_label = isset( $item['categoryLabel'] ) ? $item['categoryLabel'] : '3D Plaster & Oceans';
-		$cat_slug  = isset( $cat_slug_map[ $cat_key ] ) ? $cat_slug_map[ $cat_key ] : sanitize_title( $cat_label );
-		$term_id   = peachy_canvas_get_or_create_category( $cat_label, $cat_slug );
-		if ( $term_id ) {
-			$wc_product->set_category_ids( array( $term_id ) );
-		}
-
-		if ( ! empty( $item['dimensions'] ) && class_exists( 'WC_Product_Attribute' ) ) {
-			$attr = new WC_Product_Attribute();
-			$attr->set_name( 'dimensions' );
-			$attr->set_options( array( sanitize_text_field( $item['dimensions'] ) ) );
-			$attr->set_visible( true );
-			$attr->set_variation( false );
-			$wc_product->set_attributes( array( $attr ) );
-		}
-
-		if ( ! empty( $item['image'] ) ) {
-			$img_id = peachy_canvas_sideload_theme_image( $item['image'], $item['title'] );
-			if ( $img_id ) {
-				$wc_product->set_image_id( $img_id );
-			}
-		}
-
-		$saved_id = $wc_product->save();
-		if ( $saved_id ) {
-			if ( $existing_id ) {
-				$updated_count++;
+			$saved_id = $wc_product->save();
+			if ( $saved_id ) {
+				if ( $existing_id ) {
+					$updated_count++;
+				} else {
+					$created_count++;
+				}
 			} else {
-				$created_count++;
+				$errors[] = 'Failed to save ' . $sku;
 			}
+		} catch ( \Throwable $e ) {
+			$errors[] = $item['sku'] . ': ' . $e->getMessage();
 		}
 	}
 
-	// Clean out any retired demo/placeholder SKUs prefixed with peachy- that are no longer in catalog-seed.json
-	if ( function_exists( 'wc_get_products' ) && ! empty( $valid_skus ) ) {
-		$all_peachy_products = wc_get_products(
+	$processed = min( $total, $offset + count( $slice ) );
+	$done      = ( $processed >= $total || 0 === $limit );
+
+	if ( $done ) {
+		// Clean out retired demo/placeholder SKUs prefixed with peachy- no longer in catalog-seed.json
+		$valid_skus = array();
+		foreach ( $items as $seed_item ) {
+			if ( ! empty( $seed_item['sku'] ) ) {
+				$valid_skus[] = 'peachy-' . sanitize_title( $seed_item['sku'] );
+			}
+		}
+		if ( function_exists( 'wc_get_products' ) && ! empty( $valid_skus ) ) {
+			$all_peachy_products = wc_get_products(
+				array(
+					'status' => array( 'publish', 'pending', 'private' ),
+					'limit'  => -1,
+				)
+			);
+			foreach ( $all_peachy_products as $wc_item ) {
+				$item_sku = (string) $wc_item->get_sku();
+				if ( strpos( $item_sku, 'peachy-' ) === 0 && ! in_array( $item_sku, $valid_skus, true ) ) {
+					wp_trash_post( $wc_item->get_id() );
+				}
+			}
+		}
+
+		update_option( 'peachy_woo_catalog_v5_done', time(), false );
+		update_option(
+			'peachy_woo_catalog_stats',
 			array(
-				'status' => array( 'publish', 'pending', 'private' ),
-				'limit'  => -1,
-			)
+				'total'  => $total,
+				'synced' => current_time( 'mysql' ),
+			),
+			false
 		);
-		foreach ( $all_peachy_products as $wc_item ) {
-			$item_sku = (string) $wc_item->get_sku();
-			if ( strpos( $item_sku, 'peachy-' ) === 0 && ! in_array( $item_sku, $valid_skus, true ) ) {
-				wp_trash_post( $wc_item->get_id() );
-			}
-		}
 	}
-
-	update_option( 'peachy_woo_catalog_v4_done', time(), false );
-	update_option(
-		'peachy_woo_catalog_stats',
-		array(
-			'created' => $created_count,
-			'updated' => $updated_count,
-			'total'   => count( $items ),
-			'synced'  => current_time( 'mysql' ),
-		),
-		false
-	);
 
 	return array(
-		'status'  => 'synced',
-		'created' => $created_count,
-		'updated' => $updated_count,
+		'status'    => 'ok',
+		'offset'    => $processed,
+		'processed' => $processed,
+		'total'     => $total,
+		'created'   => $created_count,
+		'updated'   => $updated_count,
+		'done'      => $done,
+		'errors'    => $errors,
 	);
 }
 
 /**
- * Automatically run WooCommerce catalog sync when theme upgrades or activates.
+ * Legacy wrapper for synchronous CLI / fallback sync.
  */
-function peachy_canvas_maybe_auto_sync_woo() {
-	if ( ! class_exists( 'WooCommerce' ) ) {
-		return;
-	}
-	if ( get_option( 'peachy_woo_catalog_v4_done' ) ) {
-		return;
-	}
-	if ( get_transient( 'peachy_woo_sync_lock' ) ) {
-		return;
-	}
-
-	set_transient( 'peachy_woo_sync_lock', 1, 60 );
-	peachy_canvas_sync_woo_catalog( true );
-	delete_transient( 'peachy_woo_sync_lock' );
+function peachy_canvas_sync_woo_catalog( $force = false ) {
+	return peachy_canvas_sync_woo_batch( 0, 0, $force );
 }
-add_action( 'init', 'peachy_canvas_maybe_auto_sync_woo', 25 );
 
+/**
+ * Reset completion flag on theme activation/switch so admin sees real import status.
+ */
 add_action(
 	'after_switch_theme',
 	function() {
 		delete_option( 'peachy_woo_catalog_v4_done' );
+		delete_option( 'peachy_woo_catalog_v5_done' );
 	}
 );
 
 /**
- * Manual admin re-sync endpoint (?peachy_sync_woo=1&_wpnonce=...).
+ * AJAX chunked importer endpoint (4 artworks per request — never times out on shared hosting).
+ */
+function peachy_canvas_ajax_sync_woo_batch() {
+	check_ajax_referer( 'peachy_sync_woo_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+	}
+
+	$offset = isset( $_POST['offset'] ) ? (int) $_POST['offset'] : 0;
+	$force  = ! isset( $_POST['force'] ) || '1' === (string) wp_unslash( $_POST['force'] );
+	$result = peachy_canvas_sync_woo_batch( $offset, 4, $force );
+	wp_send_json_success( $result );
+}
+add_action( 'wp_ajax_peachy_sync_woo_batch', 'peachy_canvas_ajax_sync_woo_batch' );
+
+/**
+ * Manual admin redirect trigger (?peachy_sync_woo=1&_wpnonce=...) -> redirects to Products page and auto-runs chunked importer.
  */
 function peachy_canvas_handle_admin_sync_request() {
 	if ( ! is_admin() || ! isset( $_GET['peachy_sync_woo'] ) ) {
@@ -381,15 +453,13 @@ function peachy_canvas_handle_admin_sync_request() {
 		return;
 	}
 
-	$result = peachy_canvas_sync_woo_catalog( true );
-	set_transient( 'peachy_woo_admin_sync_notice', $result, 60 );
-	wp_safe_redirect( remove_query_arg( array( 'peachy_sync_woo', '_wpnonce' ) ) );
+	wp_safe_redirect( admin_url( 'edit.php?post_type=product&peachy_autostart_import=1' ) );
 	exit;
 }
 add_action( 'admin_init', 'peachy_canvas_handle_admin_sync_request' );
 
 /**
- * Admin Notice showing sync status and 1-click re-sync button for WooCommerce.
+ * Admin Notice showing ACCURATE live WooCommerce product count + 1-click chunked AJAX importer with progress bar.
  */
 function peachy_canvas_admin_woo_notice() {
 	if ( ! current_user_can( 'manage_woocommerce' ) || ! class_exists( 'WooCommerce' ) ) {
@@ -401,32 +471,127 @@ function peachy_canvas_admin_woo_notice() {
 		return;
 	}
 
-	$just_synced = get_transient( 'peachy_woo_admin_sync_notice' );
-	$sync_url    = wp_nonce_url( admin_url( 'edit.php?post_type=product&peachy_sync_woo=1' ), 'peachy_sync_woo_nonce' );
+	$items        = peachy_canvas_get_seed_items();
+	$total        = count( $items );
+	$synced_count = peachy_canvas_get_synced_woo_count( $items );
+	$nonce        = wp_create_nonce( 'peachy_sync_woo_nonce' );
+	$autostart    = isset( $_GET['peachy_autostart_import'] ) && '1' === (string) wp_unslash( $_GET['peachy_autostart_import'] );
+	$is_complete  = ( $total > 0 && $synced_count >= $total );
 
-	if ( is_array( $just_synced ) ) {
-		delete_transient( 'peachy_woo_admin_sync_notice' );
-		echo '<div class="notice notice-success is-dismissible"><p>';
-		printf(
-			esc_html__( 'Peachy Canvas Studio: Synced WooCommerce catalog (%1$d created, %2$d updated).', 'peachy-canvas' ),
-			(int) $just_synced['created'],
-			(int) $just_synced['updated']
-		);
-		echo '</p></div>';
+	if ( $is_complete && ! $autostart && ( ! $screen || 'edit-product' !== $screen->id ) ) {
 		return;
 	}
 
-	if ( ! get_option( 'peachy_woo_catalog_v4_done' ) ) {
-		echo '<div class="notice notice-info"><p>';
-		echo esc_html__( 'Peachy Canvas Studio: Ready to import all 49 curated artwork canvases into WooCommerce.', 'peachy-canvas' ) . ' ';
-		echo '<a href="' . esc_url( $sync_url ) . '" class="button button-primary">' . esc_html__( 'Import 49 Artworks to WooCommerce', 'peachy-canvas' ) . '</a>';
-		echo '</p></div>';
-	} elseif ( $screen && 'edit-product' === $screen->id ) {
-		echo '<div class="notice notice-info is-dismissible"><p>';
-		echo esc_html__( 'Peachy Canvas Studio: 49 curated artworks are linked with WooCommerce.', 'peachy-canvas' ) . ' ';
-		echo '<a href="' . esc_url( $sync_url ) . '" class="button button-secondary">' . esc_html__( 'Re-sync Catalog & Images', 'peachy-canvas' ) . '</a>';
-		echo '</p></div>';
-	}
+	$notice_class = $is_complete ? 'notice-success is-dismissible' : 'notice-warning';
+	$heading      = $is_complete
+		? sprintf( 'Peachy Canvas Studio: All %d / %d artworks are published in WooCommerce.', $synced_count, $total )
+		: sprintf( 'Peachy Canvas Studio: %d / %d artworks are uploaded in WooCommerce.', $synced_count, $total );
+	$btn_label    = $is_complete
+		? 'Re-sync Catalog & Images'
+		: sprintf( 'Import All %d Artworks Now', $total );
+	?>
+	<div class="notice <?php echo esc_attr( $notice_class ); ?>" id="peachy-woo-sync-box" style="padding:12px 16px;">
+		<p style="margin:0 0 8px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+			<strong id="peachy-woo-sync-heading"><?php echo esc_html( $heading ); ?></strong>
+			<button type="button" id="peachy-woo-sync-btn" class="button <?php echo $is_complete ? 'button-secondary' : 'button-primary'; ?>">
+				<?php echo esc_html( $btn_label ); ?>
+			</button>
+		</p>
+		<div id="peachy-woo-progress-wrap" style="display:none; max-width:520px; margin-top:6px;">
+			<div style="background:#e5e5e5; height:8px; width:100%; overflow:hidden;">
+				<div id="peachy-woo-progress-bar" style="background:#C9A86A; height:100%; width:0%; transition:width 0.25s ease;"></div>
+			</div>
+			<p id="peachy-woo-progress-text" style="margin:6px 0 0; font-size:12px; color:#444;"></p>
+		</div>
+	</div>
+	<script>
+	(function() {
+		var btn = document.getElementById('peachy-woo-sync-btn');
+		var heading = document.getElementById('peachy-woo-sync-heading');
+		var wrap = document.getElementById('peachy-woo-progress-wrap');
+		var bar = document.getElementById('peachy-woo-progress-bar');
+		var txt = document.getElementById('peachy-woo-progress-text');
+		var ajaxUrl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+		var nonce = <?php echo wp_json_encode( $nonce ); ?>;
+		var totalItems = <?php echo (int) $total; ?>;
+		var autoStart = <?php echo $autostart ? 'true' : 'false'; ?>;
+		var running = false;
+
+		function runBatch(offset, createdTotal, updatedTotal, errorList, retries) {
+			var body = new URLSearchParams();
+			body.append('action', 'peachy_sync_woo_batch');
+			body.append('nonce', nonce);
+			body.append('offset', String(offset));
+			body.append('force', '1');
+
+			fetch(ajaxUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: body.toString()
+			})
+			.then(function(r) { return r.json(); })
+			.then(function(res) {
+				if (!res || !res.success || !res.data) {
+					throw new Error((res && res.data && res.data.message) ? res.data.message : 'Unexpected server response');
+				}
+				var d = res.data;
+				var created = createdTotal + (d.created || 0);
+				var updated = updatedTotal + (d.updated || 0);
+				var errs = errorList.concat(d.errors || []);
+				var pct = d.total > 0 ? Math.round((d.processed / d.total) * 100) : 100;
+
+				bar.style.width = pct + '%';
+				txt.textContent = 'Importing ' + d.processed + ' / ' + d.total + ' artworks (' + created + ' created, ' + updated + ' updated)... Please keep this tab open.';
+
+				if (!d.done) {
+					runBatch(d.offset, created, updated, errs, 0);
+				} else {
+					running = false;
+					btn.disabled = false;
+					btn.textContent = 'Re-sync Catalog & Images';
+					heading.textContent = 'Peachy Canvas Studio: Finished syncing ' + d.total + ' artworks (' + created + ' created, ' + updated + ' updated).';
+					txt.textContent = errs.length > 0
+						? 'Completed with ' + errs.length + ' image warning(s): ' + errs.slice(0, 3).join(' | ')
+						: 'All artworks and high-res images are now live in WooCommerce. Refreshing Products list...';
+					if (errs.length === 0) {
+						setTimeout(function() { window.location.href = <?php echo wp_json_encode( admin_url( 'edit.php?post_type=product' ) ); ?>; }, 1200);
+					}
+				}
+			})
+			.catch(function(err) {
+				if (retries < 2) {
+					txt.textContent = 'Server busy, retrying batch at item ' + (offset + 1) + '...';
+					setTimeout(function() { runBatch(offset, createdTotal, updatedTotal, errorList, retries + 1); }, 1800);
+				} else {
+					running = false;
+					btn.disabled = false;
+					btn.textContent = 'Retry Import';
+					txt.textContent = 'Import paused at item ' + (offset + 1) + ': ' + err.message;
+				}
+			});
+		}
+
+		function startImport() {
+			if (running) return;
+			running = true;
+			btn.disabled = true;
+			btn.textContent = 'Importing...';
+			wrap.style.display = 'block';
+			bar.style.width = '2%';
+			txt.textContent = 'Starting batch import of ' + totalItems + ' artworks...';
+			runBatch(0, 0, 0, [], 0);
+		}
+
+		if (btn) {
+			btn.addEventListener('click', startImport);
+		}
+		if (autoStart) {
+			startImport();
+		}
+	})();
+	</script>
+	<?php
 }
 add_action( 'admin_notices', 'peachy_canvas_admin_woo_notice' );
 

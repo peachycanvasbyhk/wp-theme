@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Instagram, Facebook, ExternalLink, X, Heart, MessageCircle } from 'lucide-react';
+import { Instagram, ExternalLink, X, Heart, MessageCircle } from 'lucide-react';
 import { resolveAssetUrl } from '../utils/assets';
 
 interface InstaPost {
@@ -10,6 +10,7 @@ interface InstaPost {
   likes: string;
   comments: string;
   url: string;
+  isArtwork?: boolean;
 }
 
 const INSTA_POSTS: InstaPost[] = [
@@ -30,6 +31,7 @@ const INSTA_POSTS: InstaPost[] = [
     likes: '2,104',
     comments: '92',
     url: 'https://www.instagram.com/peachycanvasbyhk/',
+    isArtwork: true,
   },
   {
     id: 'ig-3',
@@ -48,6 +50,7 @@ const INSTA_POSTS: InstaPost[] = [
     likes: '1,532',
     comments: '53',
     url: 'https://www.instagram.com/peachycanvasbyhk/',
+    isArtwork: true,
   },
   {
     id: 'ig-5',
@@ -66,6 +69,7 @@ const INSTA_POSTS: InstaPost[] = [
     likes: '1,690',
     comments: '77',
     url: 'https://www.instagram.com/peachycanvasbyhk/',
+    isArtwork: true,
   },
 ];
 
@@ -73,100 +77,69 @@ export const SocialStudioReels: React.FC = () => {
   const [activePost, setActivePost] = useState<InstaPost | null>(null);
 
   return (
-    <section id="instagram" className="py-16 lg:py-24 bg-[#FAF7F2] border-b border-[#D9B8A0]/55">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-        {/* Curated Instagram Profile Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D9B8A0]/55">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#C9A86A] via-[#E8A08A] to-[#2B1A12] shrink-0">
-              <div className="w-full h-full rounded-full overflow-hidden bg-white">
-                <img
-                  src={resolveAssetUrl('/assets/aistudio/PeachyCanvas_by_HK_Logo__White_BG__147b9bdb.webp')}
-                  alt="Peachy Canvas by HK Instagram"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#A88252]">
-                Instagram Feed · @peachycanvasbyhk
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12] leading-tight">
-                Live From the Studio
-              </h2>
-            </div>
+    <section
+      id="instagram"
+      className="py-24 lg:py-32 bg-white text-[#1C1714] border-b border-[#E7E0D7]"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D7]">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+              Studio Journal · @peachycanvasbyhk
+            </p>
+            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#1C1714] leading-tight">
+              From the <span className="italic text-[#9E7F47]">Atelier</span>
+            </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href="https://www.instagram.com/peachycanvasbyhk/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-[#2B1A12] text-white hover:bg-[#E8A08A] hover:text-[#1A0F0A] transition-colors text-xs font-semibold flex items-center gap-2 cursor-pointer whitespace-nowrap"
-            >
-              <Instagram className="w-3.5 h-3.5" />
-              <span>Follow @peachycanvasbyhk</span>
-            </a>
-
-            <a
-              href="https://www.facebook.com/peachycanvasbyhk/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2.5 bg-white text-[#2B1A12] hover:text-[#E8A08A] border border-[#D9B8A0]/70 transition-colors"
-              aria-label="Facebook @peachycanvasbyhk"
-            >
-              <Facebook className="w-4 h-4" />
-            </a>
-
-            <a
-              href="https://www.pinterest.com/peachycanvasbyhk/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-2.5 bg-white text-[#2B1A12] hover:text-[#E8A08A] border border-[#D9B8A0]/70 transition-colors text-xs font-bold leading-none"
-              aria-label="Pinterest @peachycanvasbyhk"
-            >
-              P
-            </a>
-          </div>
+          <a
+            href="https://www.instagram.com/peachycanvasbyhk/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#1C1714] hover:text-[#9E7F47] border-b border-[#1C1714]/30 hover:border-[#9E7F47] pb-1 inline-flex items-center gap-2 transition-colors self-start md:self-auto"
+          >
+            <Instagram className="w-3.5 h-3.5 text-[#9E7F47]" />
+            <span>Follow @peachycanvasbyhk</span>
+          </a>
         </div>
 
-        {/* 6-Tile Cohesive Instagram Visual Feed Grid (3×2 desktop / 2×3 mobile) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
           {INSTA_POSTS.map((post) => (
             <button
               key={post.id}
               type="button"
               onClick={() => setActivePost(post)}
-              className="group relative aspect-square overflow-hidden bg-[#EAE2D7] border border-[#D9B8A0]/55 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A86A]"
+              className={`group relative aspect-square overflow-hidden border border-[#E7E0D7] hover:border-[#9E7F47]/65 cursor-pointer text-left focus-visible:outline-none transition-colors ${
+                post.isArtwork ? 'bg-[#FAF8F4] p-4 sm:p-6 flex items-center justify-center' : 'bg-[#FAF8F4]'
+              }`}
             >
               <img
                 src={resolveAssetUrl(post.image)}
                 alt={post.caption}
                 loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                className={`transition-transform duration-700 group-hover:scale-105 ${
+                  post.isArtwork
+                    ? 'max-w-full max-h-full w-auto h-auto object-contain'
+                    : 'w-full h-full object-cover object-center'
+                }`}
                 referrerPolicy="no-referrer"
               />
-
-              {/* Hover Engagement & Caption Scrim */}
-              <div className="absolute inset-0 bg-[#170F0B]/72 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-5 text-white">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="uppercase tracking-[0.2em] text-[#C9A86A] font-medium">
-                    {post.tag}
-                  </span>
-                  <Instagram className="w-4 h-4 text-white/80" />
+              <div className="absolute inset-0 bg-[#1C1714]/78 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-5 text-[#FAF8F4]">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#DFC48F]">
+                  <span>{post.tag}</span>
+                  <Instagram className="w-3.5 h-3.5 text-white/80" />
                 </div>
-
                 <div className="space-y-3">
-                  <p className="text-xs text-[#F5E6D8]/90 font-light line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-[#F5EFE6] font-light line-clamp-3 leading-relaxed">
                     {post.caption}
                   </p>
-                  <div className="flex items-center gap-4 text-[11px] font-medium tabular-nums text-white/90">
+                  <div className="flex items-center gap-4 text-[11px] tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <Heart className="w-3.5 h-3.5 text-[#E8A08A] fill-[#E8A08A]" />
+                      <Heart className="w-3.5 h-3.5 text-[#DFC48F]" />
                       {post.likes}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <MessageCircle className="w-3.5 h-3.5 text-[#C8BEB2]" />
                       {post.comments}
                     </span>
                   </div>
@@ -177,49 +150,56 @@ export const SocialStudioReels: React.FC = () => {
         </div>
       </div>
 
-      {/* Clean Lightbox Modal for Inspecting Any Instagram Post */}
       {activePost && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1C1714]/72 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setActivePost(null)}
         >
           <div
-            className="bg-[#FAF7F2] border border-[#D9B8A0] max-w-3xl w-full grid grid-cols-1 sm:grid-cols-12 overflow-hidden shadow-2xl relative"
+            className="bg-white border border-[#E7E0D7] max-w-3xl w-full grid grid-cols-1 sm:grid-cols-12 overflow-hidden shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActivePost(null)}
               aria-label="Close post preview"
-              className="absolute top-3 right-3 z-10 w-8 h-8 bg-[#2B1A12] text-white flex items-center justify-center cursor-pointer hover:bg-[#E8A08A] transition-colors"
+              className="absolute top-3 right-3 z-10 w-8 h-8 bg-white border border-[#E7E0D7] text-[#1C1714] flex items-center justify-center cursor-pointer hover:border-[#9E7F47] hover:text-[#9E7F47]"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="sm:col-span-7 aspect-square bg-[#1E140F]">
+            <div
+              className={`sm:col-span-7 aspect-square bg-[#FAF8F4] flex items-center justify-center ${
+                activePost.isArtwork ? 'p-6' : ''
+              }`}
+            >
               <img
                 src={resolveAssetUrl(activePost.image)}
                 alt={activePost.caption}
-                className="w-full h-full object-cover"
+                className={
+                  activePost.isArtwork
+                    ? 'max-w-full max-h-full w-auto h-auto object-contain'
+                    : 'w-full h-full object-cover'
+                }
                 referrerPolicy="no-referrer"
               />
             </div>
 
             <div className="sm:col-span-5 p-6 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <div className="text-[11px] uppercase tracking-[0.22em] font-semibold text-[#A88252]">
+                <div className="text-[10px] uppercase tracking-[0.22em] text-[#9E7F47] font-medium">
                   @peachycanvasbyhk · {activePost.tag}
                 </div>
-                <p className="text-sm text-[#2B1A12] leading-relaxed font-light">
+                <p className="text-sm text-[#332B25] leading-relaxed">
                   {activePost.caption}
                 </p>
-                <div className="flex items-center gap-4 text-xs text-[#3D2B22]/80 tabular-nums pt-2 border-t border-[#D9B8A0]/50">
+                <div className="flex items-center gap-4 text-xs text-[#6E6359] tabular-nums pt-3 border-t border-[#E7E0D7]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5 text-[#E8A08A] fill-[#E8A08A]" />
+                    <Heart className="w-3.5 h-3.5 text-[#9E7F47]" />
                     {activePost.likes}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="w-3.5 h-3.5 text-[#A88252]" />
+                    <MessageCircle className="w-3.5 h-3.5 text-[#6E6359]" />
                     {activePost.comments}
                   </span>
                 </div>
@@ -229,7 +209,7 @@ export const SocialStudioReels: React.FC = () => {
                 href={activePost.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 bg-[#2B1A12] hover:bg-[#E8A08A] hover:text-[#1A0F0A] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-3 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.18em] font-medium flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Open on Instagram</span>
                 <ExternalLink className="w-3.5 h-3.5" />

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class( 'bg-[#F2EDE7] text-[#3D2B22] antialiased' ); ?>>
+<body <?php body_class( 'bg-white text-[#2B231E] antialiased' ); ?>>
 <?php wp_body_open(); ?>
 
 	<div id="peachy-canvas-app"></div>

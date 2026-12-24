@@ -74,11 +74,11 @@ export const STUDIO_WALL_THEMES: StudioWallTheme[] = [
   },
   {
     id: 'charcoal',
-    label: 'Atelier Charcoal',
-    bgHex: '#2B221E',
-    swatchHex: '#2B1A12',
-    wallOverlay: 'radial-gradient(circle at 50% 35%, rgba(255,235,205,0.14) 0%, rgba(12,8,6,0.45) 100%)',
-    shadowRgba: 'rgba(0, 0, 0, 0.58)',
+    label: 'Obsidian Gallery',
+    bgHex: '#0D0C0B',
+    swatchHex: '#0D0C0B',
+    wallOverlay: 'radial-gradient(circle at 50% 34%, rgba(201,180,109,0.14) 0%, rgba(0,0,0,0.45) 72%)',
+    shadowRgba: 'rgba(0, 0, 0, 0.85)',
   },
 ];
 

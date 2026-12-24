@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Play, Pause, ArrowDown } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { ArtCategory, Currency, Product } from '../types';
 import { PRODUCTS } from '../data/products';
 import { resolveAssetUrl } from '../utils/assets';
@@ -16,343 +16,247 @@ interface HeroProps {
   onSelectProduct: (product: Product) => void;
 }
 
-interface LumenSlide {
-  id: string;
-  index: string;
-  label: string;
-  eyebrow: string;
-  titleLine1: string;
-  titleItalic: string;
-  subtitle: string;
-  ctaLabel: string;
-  category: ArtCategory;
-  image: string;
-  productId: string;
-  kenClass: string;
-}
-
-const LUMEN_SLIDES: LumenSlide[] = [
+const STUDIO_REEL = [
   {
-    id: 'lumen-1',
-    index: '01',
-    label: 'Sculpted Relief',
-    eyebrow: 'Peachy Canvas Atelier · Original Works by HK',
-    titleLine1: 'Quiet Heritage.',
-    titleItalic: 'Crafted in Relief.',
-    subtitle:
-      'A personal curation of hand-sculpted plaster calligraphy, 24K Italian gold leaf, and tactile linen canvases made to hold the light of a room.',
-    ctaLabel: 'Enter Gallery',
-    category: 'all',
-    image: '/assets/atelier/film_step_plaster_sculpt.jpg',
-    productId: 'pc-usri-yusra-obsidian',
-    kenClass: 'animate-ken-slow',
+    src: '/assets/atelier/hero_luxury_salon_gold.jpg',
+    label: 'Collector Salon',
   },
   {
-    id: 'lumen-2',
-    index: '02',
+    src: '/assets/atelier/film_step_plaster_sculpt.jpg',
+    label: 'Sculpting Relief',
+  },
+  {
+    src: '/assets/atelier/film_step_gold_leaf.jpg',
     label: '24K Gold Leaf',
-    eyebrow: 'The Written Art · Sacred Calligraphy',
-    titleLine1: 'Luminous Script.',
-    titleItalic: 'Gilded by Hand.',
-    subtitle:
-      'Timeless Arabic verses raised in mineral gypsum and burnished gently with genuine Italian gold leaf flakes for serene modern sanctuaries.',
-    ctaLabel: 'Shop Calligraphy',
-    category: 'calligraphy',
-    image: '/assets/atelier/film_step_gold_leaf.jpg',
-    productId: 'pc-fabi-ayyi-ar-rahman',
-    kenClass: 'animate-ken-zoom-out',
-  },
-  {
-    id: 'lumen-3',
-    index: '03',
-    label: 'The Exhibition',
-    eyebrow: 'Botanical Plasters & Coastal Impasto',
-    titleLine1: 'Living Texture.',
-    titleItalic: 'Enduring Calm.',
-    subtitle:
-      'Delicate sculpted magnolias and serene mineral waves sealed in archival satin varnish, signed by HK, and custom-crated for worldwide delivery.',
-    ctaLabel: 'Explore Works',
-    category: 'botanical',
-    image: '/assets/atelier/film_step_varnish_finish.jpg',
-    productId: 'pc-gilded-magnolia-gold-frame',
-    kenClass: 'animate-ken-pan-right',
   },
 ];
 
-const SLIDE_DURATION_MS = 8500;
-
+/**
+ * Rich, vivid Light-Mode Lumen Artspace Hero:
+ * - Full-bleed looping studio motion photography CLEARLY visible (zero washed-out white fade!)
+ * - Crisp frosted museum cards for the centerpiece painting & floating side thumbnails
+ * - Subtle scene switcher + pause/play controls
+ * - Monumental edge-to-edge "Heritage In Art" wordmark over a soft light base veil for high contrast
+ */
 export const Hero: React.FC<HeroProps> = ({
   products,
   onExploreGallery,
-  onSelectCategory,
-  onOpenVisualizer,
+  onSelectProduct,
 }) => {
-  const catalogProducts = products && products.length > 0 ? products : PRODUCTS;
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const slide = LUMEN_SLIDES[activeSlide];
-  const featuredProduct =
-    catalogProducts.find((p) => p.id === slide.productId) || catalogProducts[0];
+  const catalog = products && products.length > 0 ? products : PRODUCTS;
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!isPlaying) return;
-    const tickMs = 60;
-    const step = (tickMs / SLIDE_DURATION_MS) * 100;
-    const timer = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev + step >= 100) {
-          setActiveSlide((s) => (s + 1) % LUMEN_SLIDES.length);
-          return 0;
-        }
-        return prev + step;
-      });
-    }, tickMs);
-    return () => window.clearInterval(timer);
-  }, [activeSlide, isPlaying]);
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setSceneIdx((prev) => (prev + 1) % STUDIO_REEL.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [playing]);
 
-  // Feather-light ambient floating golden dust motes (60fps mobile-safe)
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const isMobile = window.innerWidth < 768;
-    const resize = () => {
-      canvas.width = canvas.clientWidth || window.innerWidth;
-      canvas.height = canvas.clientHeight || window.innerHeight;
+  const heroArt = useMemo(() => {
+    const byId = (id: string, fallbackIdx: number) =>
+      catalog.find((p) => p.id === id) || catalog[fallbackIdx % catalog.length];
+    return {
+      center: byId('pc-gilded-magnolia-gold-frame', 0),
+      leftThumb: byId('pc-usri-yusra-obsidian', 1),
+      rightTop: byId('pc-golden-ocean-waves', 2),
+      rightLow: byId('pc-cream-magnolia-cluster', 3),
     };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const motes = Array.from({ length: isMobile ? 16 : 34 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 0.7 + Math.random() * 1.9,
-      vx: 0.08 + Math.random() * 0.25,
-      vy: -0.2 + Math.random() * 0.28,
-      alpha: 0.14 + Math.random() * 0.36,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    let raf = 0;
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const m of motes) {
-        if (isPlaying) {
-          m.x += m.vx;
-          m.y += m.vy + Math.sin(t * 0.0008 + m.phase) * 0.08;
-        }
-        if (m.x > canvas.width + 8) m.x = -8;
-        if (m.y > canvas.height + 8) m.y = -8;
-        if (m.y < -8) m.y = canvas.height + 8;
-
-        const twinkle = 0.5 + 0.5 * Math.sin(t * 0.0022 + m.phase);
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(218, 186, 118, ${m.alpha * twinkle})`;
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    };
-  }, [isPlaying]);
-
-  const selectSlide = (idx: number) => {
-    setActiveSlide(idx);
-    setProgress(0);
-  };
-
-  const handleEnterGallery = () => {
-    if (onSelectCategory) onSelectCategory(slide.category);
-    onExploreGallery();
-  };
-
-  const scrollToJourney = () => {
-    const el = document.getElementById('our-journey');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, [catalog]);
 
   return (
-    <section className="relative bg-[#0D0B0A] text-[#F4EFE8] overflow-hidden">
-      {/* Full-Viewport Museum Entrance Stage */}
-      <div className="relative min-h-[86svh] sm:min-h-[92svh] lg:min-h-[calc(100svh-96px)] max-h-[980px] w-full flex flex-col justify-between overflow-hidden">
-        {/* 3 Cross-Fading Atmospheric Background Film Scenes */}
-        {LUMEN_SLIDES.map((s, idx) => {
-          const isCurrent = idx === activeSlide;
-          return (
-            <div
-              key={s.id}
-              aria-hidden={!isCurrent}
-              className={`absolute inset-0 transition-opacity duration-1200 ease-out ${
-                isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
-              }`}
+    <section className="relative min-h-[100svh] w-full bg-[#EFE9DF] text-[#1C1714] overflow-hidden flex flex-col justify-between pt-16 sm:pt-[78px]">
+      {/* Vivid Full-Bleed Looping Studio Motion Background — Clearly Visible! */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <AnimatePresence mode="sync">
+          <motion.div
+            key={STUDIO_REEL[sceneIdx].src}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
+            className="absolute inset-0"
+          >
+            <img
+              src={resolveAssetUrl(STUDIO_REEL[sceneIdx].src)}
+              alt=""
+              className={`w-full h-full object-cover object-center ${
+                playing ? 'animate-ken-slow' : ''
+              } brightness-[1.03] contrast-[1.04] saturate-[0.95]`}
+              referrerPolicy="no-referrer"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Light architectural scrim: keeps studio view vividly visible while protecting text contrast */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F4]/72 via-[#FAF8F4]/28 to-[#FAF8F4]/86" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F4]/68 via-transparent to-[#FAF8F4]/52" />
+      </div>
+
+      {/* Upper 3-Column Museum Composition */}
+      <div className="relative z-10 max-w-[1480px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Frosted Intro Copy + Circular "Visit Gallery" + Floating Uncropped Left Plate */}
+        <div className="lg:col-span-3 flex flex-col items-start justify-between space-y-6 lg:space-y-10">
+          <div className="space-y-4 max-w-[260px] bg-white/78 backdrop-blur-md p-4 sm:p-5 border border-white/80 shadow-[0_14px_34px_-18px_rgba(28,23,20,0.22)]">
+            <p className="text-[11.5px] leading-relaxed text-[#2F2721]">
+              Hand-sculpted plaster reliefs, sacred calligraphy, and 24K gold leaf connecting
+              timeless heritage with calm luxury interiors.
+            </p>
+            <button
+              type="button"
+              onClick={onExploreGallery}
+              className="group inline-flex items-center gap-3 cursor-pointer"
             >
+              <span className="w-8 h-8 rounded-full border border-[#1C1714]/40 bg-white group-hover:bg-[#1C1714] group-hover:border-[#1C1714] group-hover:text-white flex items-center justify-center transition-colors">
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#1C1714] group-hover:text-[#9E7F47] transition-colors">
+                Visit Gallery
+              </span>
+            </button>
+          </div>
+
+          <motion.button
+            type="button"
+            onClick={() => onSelectProduct(heroArt.leftThumb)}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.18 }}
+            className="hidden lg:block group bg-white p-2 border border-white shadow-[0_22px_48px_-20px_rgba(28,23,20,0.34)] hover:-translate-y-1 transition-all cursor-pointer ml-4"
+            aria-label={`Inspect ${heroArt.leftThumb.title}`}
+          >
+            <div className="w-[165px] h-[118px] bg-[#FAF8F4] flex items-center justify-center p-1.5">
               <img
-                key={`${s.id}-${isCurrent ? 'play' : 'idle'}`}
-                src={resolveAssetUrl(s.image)}
-                alt={`${s.titleLine1} ${s.titleItalic}`}
-                className={`w-full h-full object-cover object-center ${
-                  isCurrent ? s.kenClass : ''
-                }`}
-                style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
+                src={resolveAssetUrl(heroArt.leftThumb.image)}
+                alt={heroArt.leftThumb.title}
+                className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                 referrerPolicy="no-referrer"
               />
             </div>
-          );
-        })}
-
-        {/* Subtle Floating Gold Dust Canvas */}
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full pointer-events-none z-10"
-        />
-
-        {/* Deep Lumen Gallery Radial Vignette & Vertical Scrims */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[#0D0B0A]/58 z-10 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0D0B0A] via-transparent to-[#0D0B0A]/70 z-10 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 film-grain-overlay opacity-45 z-10 pointer-events-none"
-        />
-
-        {/* Top Breathing Space */}
-        <div className="h-14 sm:h-16 relative z-20 shrink-0" />
-
-        {/* Centered Monumental Museum Title (Lumen Artspace Signature) */}
-        <div className="relative z-20 max-w-4xl mx-auto px-5 sm:px-8 text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={slide.id}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-6"
-            >
-              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] font-medium text-[#C9A86A]">
-                {slide.eyebrow}
-              </p>
-
-              <h1 className="font-serif text-[46px] sm:text-[72px] lg:text-[90px] font-light leading-[0.98] tracking-[-0.025em] text-[#F4EFE8] text-balance">
-                <span className="block">{slide.titleLine1}</span>
-                <span className="block italic text-[#EED9C4] font-light">{slide.titleItalic}</span>
-              </h1>
-
-              <p className="text-xs sm:text-[15px] text-[#F4EFE8]/78 font-light leading-relaxed max-w-xl mx-auto">
-                {slide.subtitle}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center gap-6 pt-3">
-                <button
-                  type="button"
-                  onClick={handleEnterGallery}
-                  className="px-8 py-3.5 bg-[#F4EFE8] hover:bg-[#E8A08A] text-[#0D0B0A] text-xs font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center gap-2.5 cursor-pointer"
-                >
-                  <span>{slide.ctaLabel}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenVisualizer(featuredProduct)}
-                  className="text-xs uppercase tracking-[0.2em] font-medium text-[#F4EFE8]/88 hover:text-[#C9A86A] underline underline-offset-8 decoration-[#C9A86A]/65 transition-colors cursor-pointer"
-                >
-                  Try on Your Wall
-                </button>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+          </motion.button>
         </div>
 
-        {/* Minimalist Bottom Exhibition Bar (Chapters + Scroll Cue + Pause) */}
-        <div className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pb-8 pt-10">
-          <div className="border-t border-white/15 pt-4 flex items-center justify-between gap-6">
-            {/* 3 Hairline Slide Progress Selectors */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 flex-1 max-w-md">
-              {LUMEN_SLIDES.map((s, idx) => {
-                const isActive = idx === activeSlide;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => selectSlide(idx)}
-                    className="text-left space-y-1.5 cursor-pointer group focus-visible:outline-none"
-                  >
-                    <div className="h-[1px] w-full bg-white/22 overflow-hidden">
-                      <div
-                        className="h-full bg-[#C9A86A] transition-[width] duration-75 ease-linear"
-                        style={{
-                          width: isActive ? `${progress}%` : idx < activeSlide ? '100%' : '0%',
-                        }}
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] tracking-[0.14em] uppercase whitespace-nowrap">
-                      <span
-                        className={`font-mono tabular-nums ${
-                          isActive ? 'text-[#C9A86A]' : 'text-white/40 group-hover:text-white/75'
-                        }`}
-                      >
-                        {s.index}
-                      </span>
-                      <span
-                        className={`hidden sm:inline ${
-                          isActive ? 'text-[#F4EFE8]' : 'text-white/45 group-hover:text-white/80'
-                        }`}
-                      >
-                        {s.label}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+        {/* Center Column: Monumental Featured Uncropped Artwork hanging straight down */}
+        <div className="lg:col-span-6 flex justify-center">
+          <motion.button
+            type="button"
+            onClick={() => onSelectProduct(heroArt.center)}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+            className="group bg-white p-2.5 sm:p-3.5 border border-white shadow-[0_36px_80px_-22px_rgba(28,23,20,0.42)] hover:shadow-[0_42px_92px_-20px_rgba(28,23,20,0.5)] transition-all cursor-pointer"
+            aria-label={`Inspect ${heroArt.center.title}`}
+          >
+            <div className="w-[270px] sm:w-[355px] lg:w-[400px] h-[290px] sm:h-[365px] lg:h-[405px] bg-[#FAF8F4] flex items-center justify-center p-2">
+              <img
+                src={resolveAssetUrl(heroArt.center.image)}
+                alt={heroArt.center.title}
+                className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                referrerPolicy="no-referrer"
+              />
             </div>
+          </motion.button>
+        </div>
 
-            {/* Right Controls: Quiet Scroll Cue + Play/Pause */}
-            <div className="flex items-center gap-4 shrink-0">
-              <button
-                type="button"
-                onClick={scrollToJourney}
-                className="hidden md:inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-[#F4EFE8]/70 hover:text-[#C9A86A] transition-colors cursor-pointer"
-              >
-                <span>Our Journey</span>
-                <ArrowDown className="w-3.5 h-3.5" />
-              </button>
+        {/* Right Column: Staggered Pair of Crisp Full-Color Detail Plates + Scroll ↓ */}
+        <div className="hidden lg:flex lg:col-span-3 flex-col items-end justify-between space-y-10 pt-4">
+          <div className="relative w-full h-[225px]">
+            <motion.button
+              type="button"
+              onClick={() => onSelectProduct(heroArt.rightTop)}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.25 }}
+              className="group absolute top-0 right-16 bg-white p-1.5 border border-white shadow-[0_18px_40px_-18px_rgba(28,23,20,0.34)] hover:z-20 hover:-translate-y-1 transition-all cursor-pointer"
+              aria-label={`Inspect ${heroArt.rightTop.title}`}
+            >
+              <div className="w-[108px] h-[118px] bg-[#FAF8F4] flex items-center justify-center p-1">
+                <img
+                  src={resolveAssetUrl(heroArt.rightTop.image)}
+                  alt={heroArt.rightTop.title}
+                  className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </motion.button>
 
-              <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                aria-label={isPlaying ? 'Pause background scenes' : 'Play background scenes'}
-                className="w-9 h-9 border border-white/22 hover:border-[#C9A86A] text-[#F4EFE8] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                {isPlaying ? (
-                  <Pause className="w-3.5 h-3.5" />
-                ) : (
-                  <Play className="w-3.5 h-3.5 fill-[#C9A86A] text-[#C9A86A] ml-0.5" />
-                )}
-              </button>
+            <motion.button
+              type="button"
+              onClick={() => onSelectProduct(heroArt.rightLow)}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.35 }}
+              className="group absolute bottom-0 right-0 bg-white p-1.5 border border-white shadow-[0_20px_44px_-18px_rgba(28,23,20,0.38)] hover:z-20 hover:-translate-y-1 transition-all cursor-pointer"
+              aria-label={`Inspect ${heroArt.rightLow.title}`}
+            >
+              <div className="w-[122px] h-[132px] bg-[#FAF8F4] flex items-center justify-center p-1">
+                <img
+                  src={resolveAssetUrl(heroArt.rightLow.image)}
+                  alt={heroArt.rightLow.title}
+                  className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </motion.button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('about');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white text-[11px] font-medium uppercase tracking-[0.18em] text-[#1C1714] hover:text-[#9E7F47] transition-colors cursor-pointer"
+          >
+            <span>Scroll</span>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Giant Edge-to-Edge Wordmark + Compact Reel Controls */}
+      <div className="relative z-10 w-full px-3 sm:px-6 lg:px-10 pt-4 pb-4 overflow-hidden">
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.95, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="font-serif text-[clamp(3.3rem,12.8vw,12rem)] font-light leading-[0.84] tracking-[-0.035em] text-[#1C1714] text-center whitespace-nowrap select-none [text-shadow:0_2px_28px_rgba(255,255,255,0.85)]"
+        >
+          Heritage <span className="italic font-light text-[#8D6C34]">In</span> Art
+        </motion.h1>
+
+        <div className="mt-4 pt-3 border-t border-[#1C1714]/15 flex items-center justify-between gap-4 text-[10.5px] uppercase tracking-[0.16em] text-[#2F2721]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? 'Pause studio view' : 'Play studio view'}
+              className="w-6 h-6 rounded-full bg-white/85 border border-[#1C1714]/25 flex items-center justify-center hover:border-[#9E7F47] cursor-pointer"
+            >
+              {playing ? <Pause className="w-2.5 h-2.5" /> : <Play className="w-2.5 h-2.5 ml-0.5" />}
+            </button>
+            <div className="flex items-center gap-3">
+              {STUDIO_REEL.map((scene, idx) => (
+                <button
+                  key={scene.src}
+                  type="button"
+                  onClick={() => setSceneIdx(idx)}
+                  className={`cursor-pointer transition-colors ${
+                    idx === sceneIdx
+                      ? 'text-[#1C1714] font-semibold border-b border-[#9E7F47]'
+                      : 'text-[#6E6359] hover:text-[#1C1714] hidden sm:inline'
+                  }`}
+                >
+                  0{idx + 1} · {scene.label}
+                </button>
+              ))}
             </div>
           </div>
+          <span className="hidden sm:inline font-medium text-[#574D45]">
+            Peachy Canvas by HK · {catalog.length} Originals
+          </span>
         </div>
       </div>
     </section>

@@ -3,8 +3,8 @@ Theme Name: Peachy Canvas by HK
 Theme URI: https://peachycanvasbyhk.com/
 Author: Peachy Canvas by HK
 Author URI: https://peachycanvasbyhk.com/
-Description: Luxury handcrafted canvas art, 3D textured impasto, 24K gold leaf Islamic calligraphy, full-page studio motion slideshow hero, curated e-commerce collections, wall visualizer, Instagram feed, and bespoke commissions theme for Peachy Canvas by HK.
-Version: 1.7.0
+Description: Luxury handcrafted canvas art, 3D textured impasto, 24K gold leaf Islamic calligraphy, luminous white/ivory gallery editorial layout, full-background looping motion hero with uncropped artwork showcase, official brand logo, curated collections, wall visualizer, Instagram feed, and chunked WooCommerce catalog importer for Peachy Canvas by HK.
+Version: 2.2.0
 GitHub Theme URI: https://github.com/peachycanvasbyhk/wp-theme
 Primary Branch: main
 Requires at least: 6.0
@@ -13,18 +13,19 @@ Requires PHP: 7.4
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: peachy-canvas
-Tags: e-commerce, woocommerce, art-gallery, luxury, custom-colors
+Tags: e-commerce, woocommerce, art-gallery, luxury, light-mode, custom-colors
 */
 
 :root {
-  --pc-peach: #E8A08A;
-  --pc-beige: #F5E6D8;
-  --pc-dark: #2B1A12;
-  --pc-taupe: #D9B8A0;
-  --pc-peach-hover: #F2B59A;
-  --pc-bg: #F2EDE7;
-  --pc-gold: #C9A86A;
-  --pc-body: #3D2B22;
+  --pc-peach: #C97D63;
+  --pc-beige: #1C1714;
+  --pc-dark: #1C1714;
+  --pc-surface: #FAF8F4;
+  --pc-taupe: #6E6359;
+  --pc-peach-hover: #B56B52;
+  --pc-bg: #FFFFFF;
+  --pc-gold: #9E7F47;
+  --pc-body: #332B25;
 }
 
 body {
@@ -41,7 +42,7 @@ body {
 
 .font-by-hk {
   font-family: 'Cormorant Garamond', Georgia, serif !important;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 4px;
   text-transform: uppercase;
 }
@@ -54,18 +55,19 @@ body {
 }
 
 .peachy-wp-card {
-  background: #ffffff;
-  border: 1px solid rgba(217, 184, 160, 0.7);
-  border-radius: 16px;
+  background: var(--pc-surface);
+  border: 1px solid rgba(28, 23, 20, 0.1);
+  border-radius: 4px;
   padding: 32px;
-  box-shadow: 0 10px 30px -10px rgba(43, 26, 18, 0.08);
+  box-shadow: 0 18px 46px -24px rgba(28, 23, 20, 0.14);
+  color: var(--pc-body);
 }
 
 .peachy-wp-main h1,
 .peachy-wp-main h2,
 .peachy-wp-main h3 {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  color: var(--pc-dark);
+  color: var(--pc-beige);
 }
 
 .woocommerce #respond input#submit,

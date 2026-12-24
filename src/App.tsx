@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
+import { LumenPreloader } from './components/LumenPreloader';
 import { Hero } from './components/Hero';
-import { LumenJourneySection } from './components/LumenJourneySection';
-import { PrimaryCollectionsBanner, RoomCollectionsBanner } from './components/CollectionBanners';
-import { MimomExhibitionShowcase } from './components/MimomExhibitionShowcase';
+import { LumenJourneyTime } from './components/LumenJourneyTime';
+import { LumenRoomSlider } from './components/LumenRoomSlider';
+import { LumenReflectionSection } from './components/LumenReflectionSection';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { WallVisualizer } from './components/WallVisualizer';
@@ -17,7 +18,7 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { Footer } from './components/Footer';
 import { PRODUCTS, FRAME_OPTIONS } from './data/products';
 import { Product, Currency, CartItem, ArtCategory, FrameOption, CustomCommissionState } from './types';
-import { MessageCircle, Sparkles, Check, Search, Eye, Box, ZoomIn } from 'lucide-react';
+import { MessageCircle, SlidersHorizontal, Check, Search, Eye, Box, ZoomIn } from 'lucide-react';
 import { PeachyWPProduct } from './utils/assets';
 import {
   STUDIO_WALL_THEMES,
@@ -77,10 +78,11 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<ArtCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
-  const [studioWall, setStudioWall] = useState<StudioWallThemeId>('linen');
+  const [studioWall, setStudioWall] = useState<StudioWallThemeId>('alabaster');
   const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('24k-gold');
   const [frameProfile, setFrameProfile] = useState<FrameProfileSizeId>('slim');
   const [cardViewMode, setCardViewMode] = useState<CardViewModeId>('front');
+  const [showFramingTools, setShowFramingTools] = useState(false);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -91,6 +93,22 @@ export default function App() {
   const [isTrackingOpen, setIsTrackingOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showPreloader, setShowPreloader] = useState<boolean>(() => {
+    try {
+      return !sessionStorage.getItem('pc_seen_intro_v21');
+    } catch {
+      return true;
+    }
+  });
+
+  const handleClosePreloader = () => {
+    setShowPreloader(false);
+    try {
+      sessionStorage.setItem('pc_seen_intro_v21', '1');
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     try {
@@ -212,11 +230,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F2EDE7] text-[#3D2B22] selection:bg-[#E8A08A] selection:text-white">
-      
+    <div className="min-h-screen flex flex-col bg-white text-[#2B231E] selection:bg-[#9E7F47] selection:text-white">
+      {showPreloader && <LumenPreloader onComplete={handleClosePreloader} />}
+
       {toastMessage && (
-        <div className="fixed top-24 right-4 z-50 bg-[#2B1A12] text-white text-xs px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-300 border border-[#C9A86A]">
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed top-24 right-4 z-50 bg-white text-[#1C1714] text-xs px-4 py-3 shadow-xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-300 border border-[#9E7F47]/55">
+          <Check className="w-4 h-4 text-[#9E7F47] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -254,274 +273,275 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      {/* Chapter I: Lumen Artspace-Style "Our Journey" Editorial Story Band */}
-      <LumenJourneySection
-        totalWorks={products.length}
+      {/* Exact Video Sequence: A (Journey) Through Time -> Impressions Of Heritage -> Timeless Masterpieces */}
+      <LumenJourneyTime
+        products={products}
+        onSelectProduct={setSelectedProduct}
+        onExploreGallery={() => {
+          const el = document.getElementById('gallery-stage');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* Exact Video Showpiece: Single Framed Masterpiece on Perspective Tiled Gallery Floor */}
+      <LumenRoomSlider
+        products={products}
+        currency={currency}
+        onSelectProduct={setSelectedProduct}
+        onVisitGallery={() => {
+          const el = document.getElementById('collection');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* Exact Video Sequence: 2026 Watermark Arch Mission -> Reflection Of Art Staggered Strip */}
+      <LumenReflectionSection
+        products={products}
+        onSelectProduct={setSelectedProduct}
         onExploreGallery={() => {
           const el = document.getElementById('collection');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         }}
-        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
       />
 
-      {/* Chapter II: Obsidian Signature Exhibition Collections */}
-      <PrimaryCollectionsBanner
-        products={products}
-        onSelectCategory={(cat) => {
-          setActiveCategory(cat);
-          setVisibleCount(12);
-        }}
-        onSelectProduct={setSelectedProduct}
-      />
+      {/* Luminous White Lumen Artspace "Artworks" Gallery Wall */}
+      <section id="collection" className="py-24 sm:py-32 bg-white w-full border-b border-[#E7E0D7]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          {/* Monumental Header + Unboxed Underline Category Tabs */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D7]">
+            <div className="space-y-2">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+                Permanent Collection · {products.length} Original Works
+              </p>
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-[64px] font-light text-[#1C1714] leading-[1.0]">
+                Artworks
+              </h2>
+            </div>
 
-      {/* Curated Gallery Section */}
-      <section id="collection" className="py-16 sm:py-24 bg-[#FAF7F2] w-full border-b border-[#D9B8A0]/55">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
-        {/* Clean Editorial Header + Category Filter Strip */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6 pb-6 border-b border-[#D9B8A0]/60">
-          <div className="space-y-1.5">
-            <p className="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#C9A86A]">
-              {products.length} Handcrafted Originals · Live Framing
-            </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#2B1A12]">
-              The Curated Collection
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EAE2D7] rounded-xl border border-[#D9B8A0]/55">
+            <div className="flex flex-wrap items-center gap-6 text-[12px] tracking-[0.14em] uppercase">
               {[
                 { id: 'all', label: `All (${categoryCounts.all})` },
                 { id: 'calligraphy', label: `Calligraphy (${categoryCounts.calligraphy})` },
                 { id: 'botanical', label: `Botanical (${categoryCounts.botanical})` },
-                { id: 'textured', label: `Plaster & Oceans (${categoryCounts.textured})` },
+                { id: 'textured', label: `Plaster (${categoryCounts.textured})` },
               ].map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => {
                     setActiveCategory(tab.id as ArtCategory);
                     setVisibleCount(12);
                   }}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`pb-1.5 border-b transition-colors cursor-pointer whitespace-nowrap ${
                     activeCategory === tab.id
-                      ? 'bg-[#2B1A12] text-white'
-                      : 'text-[#3D2B22] hover:text-[#2B1A12]'
+                      ? 'text-[#1C1714] font-medium border-[#9E7F47]'
+                      : 'text-[#6E6359] border-transparent hover:text-[#1C1714]'
                   }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
-
-            <button
-              onClick={() => setIsArtAdvisorOpen(true)}
-              className="px-3.5 py-2 bg-[#FAF7F2] hover:bg-white text-[#2B1A12] border border-[#D9B8A0] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#C9A86A]" />
-              <span>Room Quiz</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Single Calm Studio Customizer & Search Row */}
-        <div className="mb-9 bg-[#FAF7F2] rounded-2xl border border-[#D9B8A0]/65 px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-          {/* Search */}
-          <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#A88874] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setVisibleCount(12);
-              }}
-              placeholder="Search artworks..."
-              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#D9B8A0]/70 rounded-lg text-xs text-[#2B1A12] focus:outline-none focus:ring-1 focus:ring-[#2B1A12]"
-            />
           </div>
 
-          {/* Inline Frame Finish + Width + Wall + Angle Controls */}
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            {/* 7 Frame Color Swatches */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#A88874] mr-0.5">Frame:</span>
-              {THIN_FRAME_THEMES.map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => setThinFrame(f.id)}
-                  title={f.label}
-                  aria-label={f.label}
-                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
-                    thinFrame === f.id
-                      ? 'ring-2 ring-[#2B1A12] ring-offset-1 scale-115 border-[#2B1A12]'
-                      : 'border-black/25 hover:scale-110'
-                  }`}
-                  style={{ backgroundColor: f.swatchHex }}
-                />
-              ))}
+          {/* Quiet Minimal Single-Line Utility Strip */}
+          <div className="py-5 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E0D7]/75">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#8E8276] absolute left-0 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleCount(12);
+                }}
+                placeholder="Search title or medium..."
+                className="w-full pl-6 pr-2 py-1.5 bg-transparent text-xs text-[#1C1714] placeholder:text-[#8E8276] focus:outline-none"
+              />
             </div>
 
-            <span className="hidden sm:inline h-4 w-px bg-[#D9B8A0]/70" aria-hidden="true" />
-
-            {/* Frame Widths */}
-            <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-[#D9B8A0]/60">
-              {FRAME_PROFILE_SIZES.map((prof) => (
+            <div className="flex flex-wrap items-center gap-5 text-[11px] uppercase tracking-[0.16em]">
+              <div className="flex items-center gap-2 text-[#6E6359]">
                 <button
-                  key={prof.id}
-                  onClick={() => setFrameProfile(prof.id)}
-                  title={prof.label}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    frameProfile === prof.id
-                      ? 'bg-[#2B1A12] text-white'
-                      : 'text-[#3D2B22] hover:text-[#2B1A12]'
-                  }`}
+                  type="button"
+                  onClick={() => setCurrency('PKR')}
+                  className={`cursor-pointer ${currency === 'PKR' ? 'text-[#9E7F47] font-medium' : 'hover:text-[#1C1714]'}`}
                 >
-                  {prof.widthMetric}
+                  PKR
                 </button>
-              ))}
-            </div>
-
-            <span className="hidden sm:inline h-4 w-px bg-[#D9B8A0]/70" aria-hidden="true" />
-
-            {/* Wall Tones */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#A88874] mr-0.5">Wall:</span>
-              {STUDIO_WALL_THEMES.map((theme) => (
+                <span aria-hidden="true">/</span>
                 <button
-                  key={theme.id}
-                  onClick={() => setStudioWall(theme.id)}
-                  title={theme.label}
-                  aria-label={theme.label}
-                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
-                    studioWall === theme.id
-                      ? 'ring-2 ring-[#2B1A12] ring-offset-1 scale-115 border-[#2B1A12]'
-                      : 'border-[#D9B8A0] hover:scale-110'
-                  }`}
-                  style={{ backgroundColor: theme.swatchHex }}
-                />
-              ))}
-            </div>
-
-            <span className="hidden sm:inline h-4 w-px bg-[#D9B8A0]/70" aria-hidden="true" />
-
-            {/* Card Angle */}
-            <div className="flex items-center gap-0.5 bg-white p-0.5 rounded-lg border border-[#D9B8A0]/60">
-              {[
-                { id: 'front', label: 'Front', Icon: Eye },
-                { id: 'perspective', label: '3D', Icon: Box },
-                { id: 'detail', label: 'Macro', Icon: ZoomIn },
-              ].map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => setCardViewMode(id as CardViewModeId)}
-                  className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    cardViewMode === id
-                      ? 'bg-[#2B1A12] text-white'
-                      : 'text-[#3D2B22] hover:bg-[#F5E6D8]'
-                  }`}
+                  type="button"
+                  onClick={() => setCurrency('USD')}
+                  className={`cursor-pointer ${currency === 'USD' ? 'text-[#9E7F47] font-medium' : 'hover:text-[#1C1714]'}`}
                 >
-                  <Icon className="w-3 h-3" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => {
-                setVisualizerProduct(filteredProducts[0] || products[0]);
-                setIsVisualizerOpen(true);
-              }}
-              className="text-xs text-[#2B1A12] hover:text-black font-semibold flex items-center gap-1.5 px-3 py-1.5 bg-[#EAE2D7] hover:bg-[#E8A08A]/25 rounded-lg cursor-pointer transition-colors whitespace-nowrap"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#E8A08A]" />
-              <span>Wall Simulator</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Cards Grid */}
-        {filteredProducts.length === 0 ? (
-          <div className="py-16 text-center space-y-3 bg-white rounded-2xl border border-[#D9B8A0] p-8">
-            <p className="font-serif text-lg text-[#2B1A12]">No matching artworks found</p>
-            <p className="text-xs text-[#3D2B22]/70">Try adjusting your search query or view all artworks.</p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setActiveCategory('all');
-                setVisibleCount(12);
-              }}
-              className="px-4 py-2 bg-[#2B1A12] text-white rounded-lg text-xs cursor-pointer hover:bg-[#E8A08A]"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {filteredProducts.slice(0, visibleCount).map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  currency={currency}
-                  studioWall={studioWall}
-                  thinFrame={thinFrame}
-                  frameProfile={frameProfile}
-                  viewMode={cardViewMode}
-                  onOpenDetail={setSelectedProduct}
-                  onOpenVisualizer={(prod) => {
-                    setVisualizerProduct(prod);
-                    setIsVisualizerOpen(true);
-                  }}
-                  onQuickAdd={handleQuickAdd}
-                />
-              ))}
-            </div>
-
-            {filteredProducts.length > visibleCount && (
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  onClick={() => setVisibleCount((prev) => prev + 12)}
-                  className="px-6 py-3 bg-[#2B1A12] hover:bg-[#3D2B22] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-sm"
-                >
-                  Load More Works ({filteredProducts.length - visibleCount} remaining)
-                </button>
-                <button
-                  onClick={() => setVisibleCount(filteredProducts.length)}
-                  className="px-5 py-3 bg-[#F5E6D8] hover:bg-[#ebd9c8] border border-[#D9B8A0] text-[#2B1A12] text-xs font-semibold rounded-xl transition-colors cursor-pointer"
-                >
-                  View All {filteredProducts.length} Pieces
+                  USD
                 </button>
               </div>
-            )}
+
+              <button
+                type="button"
+                onClick={() => setShowFramingTools((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  showFramingTools ? 'text-[#9E7F47] font-medium' : 'text-[#1C1714] hover:text-[#9E7F47]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{showFramingTools ? 'Hide Framing' : 'Frame & Wall'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsArtAdvisorOpen(true)}
+                className="text-[#6E6359] hover:text-[#1C1714] transition-colors cursor-pointer"
+              >
+                Room Quiz
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* Expandable Live Frame & Wall Customizer */}
+          {showFramingTools && (
+            <div className="mb-12 bg-[#FAF8F4] border border-[#E7E0D7] px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#6E6359] mr-1">Frame:</span>
+                {THIN_FRAME_THEMES.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setThinFrame(f.id)}
+                    title={f.label}
+                    aria-label={f.label}
+                    className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                      thinFrame === f.id
+                        ? 'ring-2 ring-[#9E7F47] ring-offset-2 ring-offset-[#FAF8F4] scale-110 border-[#1C1714]'
+                        : 'border-[#1C1714]/25 hover:scale-110'
+                    }`}
+                    style={{ backgroundColor: f.swatchHex }}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1 border border-[#E7E0D7] bg-white p-0.5">
+                {FRAME_PROFILE_SIZES.map((prof) => (
+                  <button
+                    key={prof.id}
+                    type="button"
+                    onClick={() => setFrameProfile(prof.id)}
+                    className={`px-2 py-1 text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
+                      frameProfile === prof.id
+                        ? 'bg-[#1C1714] text-white'
+                        : 'text-[#6E6359] hover:text-[#1C1714]'
+                    }`}
+                  >
+                    {prof.widthMetric}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#6E6359] mr-1">Wall:</span>
+                {STUDIO_WALL_THEMES.map((theme) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => setStudioWall(theme.id)}
+                    title={theme.label}
+                    aria-label={theme.label}
+                    className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                      studioWall === theme.id
+                        ? 'ring-2 ring-[#9E7F47] ring-offset-2 ring-offset-[#FAF8F4] scale-110 border-[#1C1714]'
+                        : 'border-[#1C1714]/25 hover:scale-110'
+                    }`}
+                    style={{ backgroundColor: theme.swatchHex }}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-0.5 border border-[#E7E0D7] bg-white p-0.5">
+                {[
+                  { id: 'front', label: 'Front', Icon: Eye },
+                  { id: 'perspective', label: '3D', Icon: Box },
+                  { id: 'detail', label: 'Macro', Icon: ZoomIn },
+                ].map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setCardViewMode(id as CardViewModeId)}
+                    className={`flex items-center gap-1 px-2 py-1 text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
+                      cardViewMode === id
+                        ? 'bg-[#1C1714] text-white'
+                        : 'text-[#6E6359] hover:text-[#1C1714]'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Unboxed Light-Mode Museum Artwork Grid */}
+          {filteredProducts.length === 0 ? (
+            <div className="py-20 text-center space-y-4 border border-[#E7E0D7] bg-[#FAF8F4] p-8">
+              <p className="font-serif text-2xl font-light text-[#1C1714]">No matching artworks</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('all');
+                  setVisibleCount(12);
+                }}
+                className="px-6 py-2.5 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.18em] cursor-pointer transition-colors"
+              >
+                Show All Works
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-16">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-10 gap-y-12 lg:gap-y-16">
+                {filteredProducts.slice(0, visibleCount).map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    currency={currency}
+                    studioWall={studioWall}
+                    thinFrame={thinFrame}
+                    frameProfile={frameProfile}
+                    viewMode={cardViewMode}
+                    onOpenDetail={setSelectedProduct}
+                    onOpenVisualizer={(prod) => {
+                      setVisualizerProduct(prod);
+                      setIsVisualizerOpen(true);
+                    }}
+                    onQuickAdd={handleQuickAdd}
+                  />
+                ))}
+              </div>
+
+              {filteredProducts.length > visibleCount && (
+                <div className="flex flex-wrap items-center justify-center gap-6 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 12)}
+                    className="px-8 py-3.5 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                  >
+                    Load More ({filteredProducts.length - visibleCount} remaining)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(filteredProducts.length)}
+                    className="text-[11px] uppercase tracking-[0.2em] text-[#6E6359] hover:text-[#1C1714] border-b border-[#1C1714]/25 pb-1 transition-colors cursor-pointer"
+                  >
+                    View All {filteredProducts.length}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
-
-      {/* Collections Section 2: Curated by Room & Atmosphere Lookbook */}
-      <RoomCollectionsBanner
-        products={products}
-        onOpenVisualizer={(prod) => {
-          setVisualizerProduct(prod || products[0]);
-          setIsVisualizerOpen(true);
-        }}
-        onSelectCategory={(cat) => {
-          setActiveCategory(cat);
-          setVisibleCount(12);
-        }}
-      />
-
-      {/* Interactive mimom.net-Inspired Selected Works Exhibition Showcase */}
-      <MimomExhibitionShowcase
-        products={products}
-        currency={currency}
-        onSelectProduct={setSelectedProduct}
-        onOpenVisualizer={(prod) => {
-          setVisualizerProduct(prod);
-          setIsVisualizerOpen(true);
-        }}
-        onOpenCustomStudio={() => setIsCustomStudioOpen(true)}
-      />
 
       <SocialStudioReels />
       <CollectorReviews />

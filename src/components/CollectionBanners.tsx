@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, Compass } from 'lucide-react';
 import { ArtCategory, Product } from '../types';
 import { PRODUCTS } from '../data/products';
@@ -11,12 +12,13 @@ interface PrimaryCollectionsProps {
 }
 
 /**
- * Section 2 (Right after full-page video Hero):
- * Clean 3-column luxury e-commerce "Shop by Collection" row.
+ * Light-mode Lumen Artspace alternating asymmetric full-width exhibition bands.
+ * All artwork plates use object-contain so 100% of every frame and canvas edge is visible.
  */
 export const PrimaryCollectionsBanner: React.FC<PrimaryCollectionsProps> = ({
   products,
   onSelectCategory,
+  onSelectProduct,
 }) => {
   const catalogProducts = products && products.length > 0 ? products : PRODUCTS;
 
@@ -35,129 +37,179 @@ export const PrimaryCollectionsBanner: React.FC<PrimaryCollectionsProps> = ({
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const collections: {
+  const chapters: {
     id: ArtCategory;
-    chapter: string;
+    num: string;
+    label: string;
     title: string;
-    subtitle: string;
+    italicWord: string;
+    note: string;
     count: number;
-    roomBg: string;
-    frameHex: string;
-    artworkIds: string[];
+    primaryId: string;
+    secondaryId: string;
+    reverse?: boolean;
   }[] = [
     {
       id: 'calligraphy',
-      chapter: '01 · Sacred Script',
-      title: 'The Written Art',
-      subtitle: 'Raised Arabic verses gilded with 24K Italian gold leaf.',
+      num: '01',
+      label: 'Sacred Script',
+      title: 'The Written',
+      italicWord: 'Art',
+      note: 'Timeless Arabic verses sculpted in raised gypsum relief and gilded slowly with 24K Italian gold leaf — crafted to radiate stillness across sunlit and serene walls.',
       count: counts.calligraphy,
-      roomBg: '/assets/rooms/room_blank_charcoal_salon_1797372228184.jpg',
-      frameHex: '#C9A86A',
-      artworkIds: ['pc-usri-yusra-obsidian', 'pc-ya-wadood-burgundy'],
+      primaryId: 'pc-usri-yusra-obsidian',
+      secondaryId: 'pc-allahumma-barik-botanical-vein',
     },
     {
       id: 'botanical',
-      chapter: '02 · Sculpted Florals',
-      title: 'Botanical Plasters',
-      subtitle: 'Hand-formed magnolia blooms and olive twigs in soft ivory.',
+      num: '02',
+      label: 'Sculpted Florals',
+      title: 'Botanical',
+      italicWord: 'Plasters',
+      note: 'Delicate ivory magnolias, olive boughs, and hand-formed petals shaped directly with palette knives in warm mineral white and brushed brass accents.',
       count: counts.botanical,
-      roomBg: '/assets/rooms/room_blank_parisian_wall_1797372227749.jpg',
-      frameHex: '#221712',
-      artworkIds: ['pc-gilded-magnolia-gold-frame'],
+      primaryId: 'pc-gilded-magnolia-gold-frame',
+      secondaryId: 'pc-cream-magnolia-cluster',
+      reverse: true,
     },
     {
       id: 'textured',
-      chapter: '03 · Mineral Impasto',
-      title: 'Texture & Oceans',
-      subtitle: 'Sun-washed dunes, carved arches, and serene coastal crests.',
+      num: '03',
+      label: 'Mineral Impasto',
+      title: 'Texture &',
+      italicWord: 'Oceans',
+      note: 'Calm coastal crests, sculpted desert dunes, and raw architectural reliefs whose shadows transform gently as natural light moves through the room.',
       count: counts.textured,
-      roomBg: '/assets/rooms/room_blank_foyer_sage_1797372225958.jpg',
-      frameHex: '#8C6239',
-      artworkIds: ['pc-golden-ocean-waves'],
+      primaryId: 'pc-golden-ocean-waves',
+      secondaryId: 'pc-sahara-dune-waves',
     },
   ];
 
   return (
-    <section id="collections" className="py-20 lg:py-28 bg-[#0D0B0A] text-[#F4EFE8] border-b border-white/10">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-6">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.3em] font-medium text-[#C9A86A]">
-              Chapter II · Curated Exhibitions
+    <section
+      id="collections"
+      className="bg-white text-[#1C1714] py-24 lg:py-32 border-b border-[#E7E0D7]"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-[#E7E0D7]">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+              Curated Exhibitions
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#F4EFE8] mt-1.5 leading-tight">
-              Three Signature <span className="italic text-[#EED9C4]">Collections</span>
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[62px] font-light leading-[1.02]">
+              Gallery <span className="italic text-[#9E7F47]">Rooms</span>
             </h2>
           </div>
           <button
             type="button"
             onClick={() => scrollToGallery('all')}
-            className="text-xs uppercase tracking-[0.2em] font-medium text-[#F4EFE8]/85 hover:text-[#C9A86A] inline-flex items-center gap-2 border-b border-white/30 hover:border-[#C9A86A] pb-1 cursor-pointer transition-colors"
+            className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#1C1714] hover:text-[#9E7F47] border-b border-[#1C1714]/30 hover:border-[#9E7F47] pb-1 inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <span>All {catalogProducts.length} Works</span>
+            <span>View All {catalogProducts.length} Artworks</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {collections.map((col) => (
-            <button
-              key={col.id}
-              type="button"
-              onClick={() => scrollToGallery(col.id)}
-              className="group relative overflow-hidden border border-white/15 hover:border-[#C9A86A]/65 aspect-[3/4] flex flex-col justify-end text-left transition-all duration-500 cursor-pointer bg-[#181310]"
-            >
-              <img
-                src={resolveAssetUrl(col.roomBg)}
-                alt={col.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
+        {/* 3 Alternating Asymmetric Editorial Exhibition Rows */}
+        <div className="divide-y divide-[#E7E0D7]">
+          {chapters.map((ch) => {
+            const p1 = findArt(ch.primaryId);
+            const p2 = findArt(ch.secondaryId);
+            return (
+              <div
+                key={ch.id}
+                className="py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
+              >
+                {/* Text Column */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className={`lg:col-span-5 space-y-6 ${ch.reverse ? 'lg:order-2' : 'lg:order-1'}`}
+                >
+                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.24em] text-[#6E6359]">
+                    <span className="text-[#9E7F47] font-mono tabular-nums font-medium">{ch.num}</span>
+                    <span aria-hidden="true">/</span>
+                    <span>{ch.label}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{ch.count} works</span>
+                  </div>
 
-              {/* Crisp Framed Original(s) Mounted Cleanly on Interior Wall */}
-              <div className="absolute inset-x-0 top-[11%] flex items-center justify-center gap-3 z-10 px-6">
-                {col.artworkIds.map((id) => {
-                  const p = findArt(id);
-                  return (
-                    <div
-                      key={id}
-                      className={`${
-                        col.artworkIds.length > 1 ? 'w-24 lg:w-28' : 'w-32 lg:w-36'
-                      } aspect-[4/5] p-1.5 shadow-2xl transition-transform duration-500 group-hover:scale-105`}
-                      style={{ backgroundColor: col.frameHex }}
-                    >
+                  <h3 className="font-serif text-4xl sm:text-5xl lg:text-[60px] font-light leading-[0.98] text-[#1C1714]">
+                    {ch.title}{' '}
+                    <span className="italic text-[#9E7F47]">{ch.italicWord}</span>
+                  </h3>
+
+                  <p className="text-sm text-[#574D45] font-normal leading-relaxed max-w-md">
+                    {ch.note}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToGallery(ch.id)}
+                    className="group pt-1 inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.2em] text-[#1C1714] hover:text-[#9E7F47] transition-colors cursor-pointer"
+                  >
+                    <span className="border-b border-[#9E7F47] pb-1">Enter Room</span>
+                    <ArrowRight className="w-4 h-4 text-[#9E7F47] transition-transform group-hover:translate-x-1" />
+                  </button>
+                </motion.div>
+
+                {/* Dual Uncropped Artwork Plate Composition (object-contain inside museum mats) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  className={`lg:col-span-7 grid grid-cols-12 gap-5 sm:gap-6 items-end ${
+                    ch.reverse ? 'lg:order-1' : 'lg:order-2'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(p1)}
+                    className="col-span-7 group text-left cursor-pointer space-y-2.5 focus-visible:outline-none"
+                  >
+                    <div className="h-[260px] sm:h-[360px] w-full bg-[#FAF8F4] border border-[#E7E0D7] group-hover:border-[#9E7F47]/65 transition-colors flex items-center justify-center p-4 sm:p-6 shadow-[0_18px_40px_-28px_rgba(28,23,20,0.2)]">
                       <img
-                        src={resolveAssetUrl(p.image)}
-                        alt={p.title}
-                        className="w-full h-full object-cover bg-[#FAF7F2] p-0.5"
+                        src={resolveAssetUrl(p1.image)}
+                        alt={p1.title}
+                        loading="lazy"
+                        className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                        referrerPolicy="no-referrer"
                       />
                     </div>
-                  );
-                })}
-              </div>
+                    <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#6E6359]">
+                      <span className="font-serif text-[15px] text-[#1C1714] group-hover:text-[#9E7F47] truncate transition-colors">
+                        {p1.title}
+                      </span>
+                      <span className="shrink-0 tabular-nums">{p1.dimensions}</span>
+                    </div>
+                  </button>
 
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0D0B0A]/96 via-[#0D0B0A]/38 to-transparent pointer-events-none"
-              />
-
-              <div className="relative z-20 p-6 lg:p-7 space-y-2">
-                <div className="text-[10px] uppercase tracking-[0.26em] text-[#C9A86A] font-medium">
-                  {col.chapter} · {col.count} Works
-                </div>
-                <h3 className="font-serif text-3xl text-[#F4EFE8] font-light leading-tight">
-                  {col.title}
-                </h3>
-                <p className="text-xs text-[#F4EFE8]/75 font-light leading-relaxed max-w-xs">
-                  {col.subtitle}
-                </p>
-                <div className="pt-2 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] font-medium text-[#E8A08A] group-hover:translate-x-1 transition-transform">
-                  <span>View Gallery</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(p2)}
+                    className="col-span-5 group text-left cursor-pointer space-y-2.5 focus-visible:outline-none pb-5 sm:pb-10"
+                  >
+                    <div className="h-[210px] sm:h-[290px] w-full bg-[#FAF8F4] border border-[#E7E0D7] group-hover:border-[#9E7F47]/65 transition-colors flex items-center justify-center p-3 sm:p-5 shadow-[0_18px_40px_-28px_rgba(28,23,20,0.2)]">
+                      <img
+                        src={resolveAssetUrl(p2.image)}
+                        alt={p2.title}
+                        loading="lazy"
+                        className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div className="text-[11px] truncate font-serif text-sm text-[#1C1714] group-hover:text-[#9E7F47] transition-colors">
+                      {p2.title}
+                    </div>
+                  </button>
+                </motion.div>
               </div>
-            </button>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -171,13 +223,11 @@ interface RoomCollectionsProps {
 }
 
 /**
- * Section 4 (Placed after Products grid to create Hero → Collections → Products → Collections rhythm):
- * Luxury architectural room lookbook + wide editorial calligraphy manifesto banner.
+ * Light-mode "In Residence" architectural room strip leading directly to the live Wall Visualizer.
  */
 export const RoomCollectionsBanner: React.FC<RoomCollectionsProps> = ({
   products,
   onOpenVisualizer,
-  onSelectCategory,
 }) => {
   const catalogProducts = products && products.length > 0 ? products : PRODUCTS;
 
@@ -187,12 +237,11 @@ export const RoomCollectionsBanner: React.FC<RoomCollectionsProps> = ({
   const roomSpaces = [
     {
       id: 'space-living',
-      title: 'Living Rooms',
-      subtitle: 'Statement Diptychs',
+      title: 'Living Salons',
+      subtitle: 'Statement Pieces',
       roomBg: '/assets/rooms/room_blank_living_linen_1797372225404.jpg',
       productId: 'pc-golden-ocean-waves',
-      frameHex: '#8C6239',
-      offsetClass: 'lg:mt-0',
+      frameHex: '#9E7F47',
     },
     {
       id: 'space-dining',
@@ -200,154 +249,93 @@ export const RoomCollectionsBanner: React.FC<RoomCollectionsProps> = ({
       subtitle: '24K Gold & Earth',
       roomBg: '/assets/rooms/room_blank_dining_walnut_1797372225490.jpg',
       productId: 'pc-allahumma-barik-olive-relief',
-      frameHex: '#C9A86A',
-      offsetClass: 'lg:mt-6',
+      frameHex: '#B8924E',
     },
     {
       id: 'space-bedroom',
-      title: 'Calm Suites',
+      title: 'Quiet Suites',
       subtitle: 'Ivory Magnolias',
       roomBg: '/assets/rooms/room_blank_bedroom_cream_1797372225879.jpg',
       productId: 'pc-cream-magnolia-cluster',
       frameHex: '#D5B596',
-      offsetClass: 'lg:mt-2',
     },
     {
       id: 'space-foyer',
-      title: 'Studios & Foyers',
+      title: 'Foyers & Studies',
       subtitle: 'First Impressions',
       roomBg: '/assets/rooms/room_blank_foyer_sage_1797372225958.jpg',
       productId: 'pc-iqra-ginkgo-walnut',
-      frameHex: '#221712',
-      offsetClass: 'lg:mt-8',
+      frameHex: '#2C211B',
     },
   ];
 
-  const scrollToGallery = (cat: ArtCategory) => {
-    onSelectCategory(cat);
-    const el = document.getElementById('collection');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <section id="rooms" className="py-16 lg:py-24 bg-[#EFE8DF] border-y border-[#D9B8A0]/55">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-16">
-        {/* Wide Editorial Lookbook Split Banner */}
-        <div className="relative rounded-2xl overflow-hidden border border-[#C9A86A]/45 shadow-xl min-h-[380px] sm:min-h-[420px] grid grid-cols-1 lg:grid-cols-12 items-center bg-[#18100C]">
-          <img
-            src={resolveAssetUrl('/assets/atelier/hero_luxury_salon_gold.jpg')}
-            alt="Architectural Living Room Salon"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-            referrerPolicy="no-referrer"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#120B08]/92 via-[#120B08]/72 to-[#120B08]/25 pointer-events-none"
-          />
-          <div className="relative z-10 lg:col-span-7 p-8 sm:p-12 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.26em] font-medium text-[#C9A86A]">
-              Architectural Styling · Custom Framing
+    <section
+      id="rooms"
+      className="py-24 lg:py-32 bg-[#FAF8F4] text-[#1C1714] border-b border-[#E7E0D7]"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E7E0D7] pb-8">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+              In Residence · Live Preview
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[46px] font-normal text-[#FAF7F2] leading-[1.08] text-balance">
-              Designed to belong on the walls you live with.
+            <h2 className="font-serif text-4xl sm:text-5xl font-light leading-tight">
+              View on Your <span className="italic text-[#9E7F47]">Own Wall</span>
             </h2>
-            <p className="text-sm text-[#F5E6D8]/82 font-light max-w-lg leading-relaxed">
-              Match frame tone, width, and canvas proportion directly against your room light
-              before ordering—or upload your own wall photo for an instant preview.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onOpenVisualizer(catalogProducts[0])}
-                className="px-6 py-3 bg-[#E8A08A] hover:bg-[#d88972] text-[#1A0F0A] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <Compass className="w-4 h-4" />
-                <span>Try on Your Wall</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToGallery('calligraphy')}
-                className="px-5 py-3 bg-white/10 hover:bg-white/20 border border-white/25 text-[#FAF7F2] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <span>Browse Calligraphy</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => onOpenVisualizer(catalogProducts[0])}
+            className="px-6 py-3 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.2em] inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Open Wall Visualizer</span>
+          </button>
         </div>
 
-        {/* Staggered 4-Card "Shop by Space" Lookbook */}
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9B8A0]/60 pb-5">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#C97F63]">
-                Curated by Room &amp; Atmosphere
-              </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#2B1A12] mt-1">
-                Styled for Every Space
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenVisualizer(catalogProducts[0])}
-              className="text-xs font-semibold text-[#2B1A12] hover:text-[#C97F63] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#E8A08A]" />
-              <span>Upload Your Own Room Photo</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-start">
-            {roomSpaces.map((space) => {
-              const p = findArt(space.productId);
-              return (
-                <button
-                  key={space.id}
-                  type="button"
-                  onClick={() => onOpenVisualizer(p)}
-                  className={`group relative rounded-2xl overflow-hidden border border-[#D9B8A0]/70 aspect-[4/5] text-left flex flex-col justify-end shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer bg-[#2B1A12] ${space.offsetClass}`}
-                >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {roomSpaces.map((space) => {
+            const p = findArt(space.productId);
+            return (
+              <button
+                key={space.id}
+                type="button"
+                onClick={() => onOpenVisualizer(p)}
+                className="group text-left space-y-3 cursor-pointer focus-visible:outline-none"
+              >
+                <div className="relative overflow-hidden border border-[#E7E0D7] group-hover:border-[#9E7F47]/65 aspect-[4/5] bg-white transition-colors shadow-[0_18px_40px_-28px_rgba(28,23,20,0.2)]">
                   <img
                     src={resolveAssetUrl(space.roomBg)}
                     alt={space.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
-
-                  <div className="absolute inset-x-0 top-[13%] flex justify-center pointer-events-none z-10">
+                  <div className="absolute inset-x-0 top-[18%] flex justify-center pointer-events-none">
                     <div
-                      className="w-24 sm:w-28 aspect-[4/5] p-1 shadow-2xl transition-transform duration-500 group-hover:scale-105"
-                      style={{ backgroundColor: space.frameHex }}
+                      className="max-w-[130px] p-1 bg-white shadow-[0_18px_36px_rgba(28,23,20,0.34)] transition-transform duration-500 group-hover:scale-105"
+                      style={{ border: `3px solid ${space.frameHex}` }}
                     >
                       <img
                         src={resolveAssetUrl(p.image)}
                         alt={p.title}
-                        className="w-full h-full object-cover bg-[#FAF7F2] p-0.5"
+                        className="max-h-[135px] max-w-[116px] w-auto h-auto object-contain bg-white"
                       />
                     </div>
                   </div>
-
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#19100B]/92 via-[#19100B]/28 to-transparent pointer-events-none"
-                  />
-
-                  <div className="relative z-20 p-5 space-y-1">
-                    <div className="text-[10px] uppercase tracking-wider text-[#C9A86A] font-semibold">
-                      {space.subtitle}
-                    </div>
-                    <h3 className="font-serif text-lg text-white font-normal leading-snug">
-                      {space.title}
-                    </h3>
-                    <div className="pt-1 flex items-center gap-1 text-[11px] font-medium text-[#E8A08A] group-hover:underline">
-                      <span>Preview on this wall</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-serif text-xl font-light text-[#1C1714] group-hover:text-[#9E7F47] transition-colors">
+                    {space.title}
+                  </h3>
+                  <span className="text-[10px] uppercase tracking-[0.16em] text-[#6E6359]">
+                    {space.subtitle}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
