@@ -3,8 +3,8 @@ Theme Name: Peachy Canvas by HK
 Theme URI: https://peachycanvasbyhk.com/
 Author: Peachy Canvas by HK
 Author URI: https://peachycanvasbyhk.com/
-Description: Luxury handcrafted canvas art, 3D textured impasto, 24K gold leaf Islamic calligraphy, luminous white/ivory gallery editorial layout, full-background looping motion hero with uncropped artwork showcase, official brand logo, curated collections, wall visualizer, Instagram feed, and chunked WooCommerce catalog importer for Peachy Canvas by HK.
-Version: 2.2.0
+Description: Luxury handcrafted canvas art, 3D textured impasto, 24K gold leaf Islamic calligraphy, obsidian dark museum gallery experience matching the reference layout, curtain slit reveal preloader, gold hover wipes, gallery floor masterpiece slider, angled 2026 collage mission band, uncropped artwork catalog, official brand logo, wall visualizer, Instagram feed, and chunked WooCommerce catalog importer for Peachy Canvas by HK.
+Version: 2.3.0
 GitHub Theme URI: https://github.com/peachycanvasbyhk/wp-theme
 Primary Branch: main
 Requires at least: 6.0
@@ -13,19 +13,19 @@ Requires PHP: 7.4
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: peachy-canvas
-Tags: e-commerce, woocommerce, art-gallery, luxury, light-mode, custom-colors
+Tags: e-commerce, woocommerce, art-gallery, luxury, dark-mode, custom-colors
 */
 
 :root {
   --pc-peach: #C97D63;
-  --pc-beige: #1C1714;
-  --pc-dark: #1C1714;
-  --pc-surface: #FAF8F4;
-  --pc-taupe: #6E6359;
-  --pc-peach-hover: #B56B52;
-  --pc-bg: #FFFFFF;
-  --pc-gold: #9E7F47;
-  --pc-body: #332B25;
+  --pc-beige: #F4EFE6;
+  --pc-dark: #000000;
+  --pc-surface: #0A0908;
+  --pc-taupe: #A89F92;
+  --pc-peach-hover: #D6B86C;
+  --pc-bg: #000000;
+  --pc-gold: #D6B86C;
+  --pc-body: #EAE4D9;
 }
 
 body {
@@ -56,10 +56,10 @@ body {
 
 .peachy-wp-card {
   background: var(--pc-surface);
-  border: 1px solid rgba(28, 23, 20, 0.1);
+  border: 1px solid rgba(244, 239, 230, 0.14);
   border-radius: 4px;
   padding: 32px;
-  box-shadow: 0 18px 46px -24px rgba(28, 23, 20, 0.14);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
   color: var(--pc-body);
 }
 
@@ -78,13 +78,13 @@ body {
 .woocommerce a.button.alt,
 .woocommerce button.button.alt,
 .woocommerce input.button.alt {
-  background-color: var(--pc-peach) !important;
-  color: #ffffff !important;
-  border-radius: 10px !important;
+  background-color: var(--pc-gold) !important;
+  color: #14100C !important;
+  border-radius: 9999px !important;
   font-weight: 600 !important;
-  padding: 12px 24px !important;
+  padding: 12px 26px !important;
   border: none !important;
-  transition: background-color 0.2s ease !important;
+  transition: opacity 0.2s ease !important;
 }
 
 .woocommerce #respond input#submit:hover,
@@ -95,5 +95,5 @@ body {
 .woocommerce a.button.alt:hover,
 .woocommerce button.button.alt:hover,
 .woocommerce input.button.alt:hover {
-  background-color: var(--pc-peach-hover) !important;
+  opacity: 0.9 !important;
 }

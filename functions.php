@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PEACHY_CANVAS_VERSION', '2.2.0' );
+define( 'PEACHY_CANVAS_VERSION', '2.3.0' );
 
 /**
  * Theme setup: supports, menus, WooCommerce gallery & thumbnails.

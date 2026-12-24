@@ -11,9 +11,10 @@ interface LumenReflectionSectionProps {
 }
 
 /**
- * Rich Light-Mode Video Sections 5 & 6:
- * - Vivid visible studio collage glowing behind the giant "2026 / PEACHY CANVAS" arch mission band
- * - Warm travertine gallery wash behind "Reflection — Of Art" staggered horizontal strip
+ * Exact Dark Obsidian Sections 5 & 6 matching Frames 10, 11, 13 of the reference video:
+ * - Monumental "PEACHY CANVAS" faint outline watermark + angled 3D perspective dark gallery collage
+ *   sweeping behind giant thin "2026" numerals and centered white serif mission copy
+ * - "Reflection ———— Of Art" header with horizontal staggered exhibition strip directly on #000000
  */
 export const LumenReflectionSection: React.FC<LumenReflectionSectionProps> = ({
   products,
@@ -38,50 +39,73 @@ export const LumenReflectionSection: React.FC<LumenReflectionSectionProps> = ({
 
   return (
     <>
-      {/* SECTION 5: Giant Watermark "2026" & Mission Arch Band over Vivid Gallery Collage */}
-      <section className="relative bg-[#F3ECE0] text-[#1C1714] py-28 sm:py-36 lg:py-44 overflow-hidden border-b border-[#DDD3C3]">
-        {/* Vivid Tiled Gallery Collage Backdrop (clearly visible!) */}
+      {/* SECTION 5A: Whisper Outlined PEACHY CANVAS Watermark on Pure Black */}
+      <section className="relative bg-black text-[#F4EFE6] pt-24 sm:pt-32 pb-16 sm:pb-24 overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-5 text-center space-y-6 select-none">
+          <div className="font-serif text-[clamp(2.8rem,9.2vw,8.6rem)] font-light uppercase leading-[0.88] tracking-[0.04em] lumen-stroke-text">
+            <span className="block">Peachy</span>
+            <span className="block">Canvas</span>
+          </div>
+          <div className="inline-flex items-center gap-4 text-[10px] tracking-[0.34em] uppercase text-[#F4EFE6]/45">
+            <span>P</span>
+            <span className="w-10 h-[1px] bg-white/20" aria-hidden="true" />
+            <span className="text-[#D6B86C]">✦</span>
+            <span className="w-10 h-[1px] bg-white/20" aria-hidden="true" />
+            <span>C</span>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5B: Angled 3D Perspective Dark Gallery Collage + Giant "2026" Arch Mission Band */}
+      <section className="relative bg-black text-[#F4EFE6] py-28 sm:py-36 lg:py-48 overflow-hidden">
+        {/* Angled 3D Gallery Wall Collage receding smoothly into obsidian dark */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 p-4 opacity-58 scale-[1.03]"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
         >
-          {bgTiles.map((p) => (
-            <div
-              key={p.id}
-              className="bg-white border border-white shadow-[0_12px_28px_-14px_rgba(28,23,20,0.2)] flex items-center justify-center p-2"
-            >
-              <img
-                src={resolveAssetUrl(p.image)}
-                alt=""
-                loading="lazy"
-                className="max-w-full max-h-full w-auto h-auto object-contain"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          ))}
+          <div
+            className="grid grid-cols-3 sm:grid-cols-4 gap-5 w-[135vw] max-w-[1900px] opacity-[0.42]"
+            style={{
+              transform: 'perspective(1100px) rotateX(28deg) rotateZ(-22deg) scale(1.18)',
+            }}
+          >
+            {bgTiles.map((p) => (
+              <div
+                key={p.id}
+                className="aspect-square bg-[#0D0C0B] border-[4px] border-[#1F1C19] shadow-[0_24px_48px_rgba(0,0,0,0.85)] flex items-center justify-center p-2"
+              >
+                <img
+                  src={resolveAssetUrl(p.image)}
+                  alt=""
+                  loading="lazy"
+                  className="max-w-full max-h-full w-auto h-auto object-contain"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Focused light alabaster center veil so mission copy pops effortlessly */}
+        {/* Soft black radial mask blending top, bottom, and sides seamlessly into #000000 */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(255,255,255,0.94)_0%,rgba(250,246,238,0.78)_44%,rgba(243,236,224,0.34)_82%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(0,0,0,0.34)_0%,rgba(0,0,0,0.72)_56%,rgba(0,0,0,0.98)_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent"
         />
 
-        {/* Curved Architectural Arch Framing */}
+        {/* Monumental Faint Outlined "2026" Year Numerals */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-4 left-1/2 -translate-x-1/2 w-[90vw] max-w-[1060px] border-x border-[#9E7F47]/35 rounded-[50%/18%]"
-        />
-
-        {/* Giant Watermark Brand + Year */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center select-none overflow-hidden"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none overflow-hidden"
         >
-          <span className="font-serif text-[clamp(3.2rem,9vw,8rem)] font-light tracking-[0.06em] uppercase text-[#1C1714]/[0.07] leading-none">
-            Peachy Canvas
-          </span>
-          <span className="font-serif text-[clamp(6.5rem,24vw,20rem)] font-light tracking-[-0.04em] text-[#1C1714]/[0.06] leading-[0.82] -mt-4">
+          <span className="font-serif text-[clamp(8rem,30vw,28rem)] font-light tracking-[-0.04em] lumen-stroke-text opacity-55 leading-none">
             2026
           </span>
         </div>
@@ -89,52 +113,32 @@ export const LumenReflectionSection: React.FC<LumenReflectionSectionProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.8 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.85 }}
           className="relative z-10 max-w-2xl mx-auto px-6 text-center space-y-5"
         >
-          <p className="text-[11px] uppercase tracking-[0.3em] text-[#8D6C34] font-semibold">
-            Our Mission
-          </p>
-          <p className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-light leading-[1.4] text-[#1C1714]">
+          <p className="text-[10.5px] uppercase tracking-[0.3em] text-[#D6B86C]">Our Mission</p>
+          <p className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-light leading-[1.38] text-[#F4EFE6] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
             To preserve and craft timeless relief art — inviting collectors to live with the quiet
-            beauty of sacred calligraphy, sculpted plaster, and 24K gold leaf in contemporary spaces.
+            depth of sacred calligraphy, sculpted plaster, and 24K gold leaf in modern spaces.
           </p>
-          <div className="pt-2 inline-flex items-center gap-3 text-[11px] tracking-[0.3em] uppercase text-[#3B322B]">
-            <span>P</span>
-            <span className="w-8 h-[1px] bg-[#9E7F47]" aria-hidden="true" />
-            <span className="text-[#8D6C34]">✦</span>
-            <span className="w-8 h-[1px] bg-[#9E7F47]" aria-hidden="true" />
-            <span>C</span>
-          </div>
         </motion.div>
       </section>
 
-      {/* SECTION 6: Reflection ———— Of Art over Warm Atelier Plaster Wash */}
-      <section className="relative bg-[#FAF8F4] text-[#1C1714] py-24 sm:py-32 border-b border-[#E0D6C6] overflow-hidden">
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <img
-            src={resolveAssetUrl('/assets/atelier/film_step_plaster_sculpt.jpg')}
-            alt=""
-            loading="lazy"
-            className="w-full h-full object-cover object-center opacity-[0.22]"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F4]/78 via-[#FAF8F4]/58 to-[#FFFFFF]/88" />
-        </div>
-
-        <div className="relative z-10 max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+      {/* SECTION 6: Reflection ———— Of Art Staggered Exhibition Strip */}
+      <section className="relative bg-black text-[#F4EFE6] py-20 sm:py-28 border-b border-white/10 overflow-hidden">
+        <div className="max-w-[1480px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
           <div className="flex items-center gap-5 sm:gap-8">
-            <h2 className="font-serif text-[clamp(2.4rem,6vw,5.2rem)] font-light leading-none tracking-[-0.025em] text-[#1C1714] shrink-0">
+            <h2 className="font-serif text-[clamp(2.4rem,6vw,5.4rem)] font-light leading-none tracking-[-0.025em] text-[#F4EFE6] shrink-0">
               Reflection
             </h2>
-            <div className="h-[1px] flex-1 bg-[#1C1714]/28" aria-hidden="true" />
-            <span className="font-serif italic text-[clamp(2.4rem,6vw,5.2rem)] font-light leading-none tracking-[-0.02em] text-[#8D6C34] shrink-0">
+            <div className="h-[1px] flex-1 bg-white/30" aria-hidden="true" />
+            <span className="font-serif italic text-[clamp(2.4rem,6vw,5.4rem)] font-light leading-none tracking-[-0.02em] text-[#F4EFE6] shrink-0">
               Of Art
             </span>
           </div>
 
-          <div className="flex items-start gap-7 sm:gap-10 overflow-x-auto no-scrollbar pb-6 pt-2 snap-x snap-mandatory -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+          <div className="flex items-start gap-8 sm:gap-12 overflow-x-auto no-scrollbar pb-6 pt-2 snap-x snap-mandatory -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
             {reflectionItems.map((product, idx) => {
               const offsetClass = idx % 2 === 1 ? 'mt-12 sm:mt-20' : 'mt-0';
               return (
@@ -142,22 +146,22 @@ export const LumenReflectionSection: React.FC<LumenReflectionSectionProps> = ({
                   key={`${product.id}-${idx}`}
                   type="button"
                   onClick={() => onSelectProduct(product)}
-                  className={`snap-start shrink-0 w-[230px] sm:w-[270px] group text-left cursor-pointer space-y-3 focus-visible:outline-none ${offsetClass}`}
+                  className={`snap-start shrink-0 w-[225px] sm:w-[270px] group text-left cursor-pointer space-y-3 focus-visible:outline-none ${offsetClass}`}
                 >
-                  <div className="w-full h-[250px] sm:h-[295px] bg-white border border-white group-hover:border-[#9E7F47]/65 transition-colors flex items-center justify-center p-4 shadow-[0_22px_48px_-24px_rgba(28,23,20,0.28)]">
+                  <div className="w-full h-[245px] sm:h-[290px] bg-[#0A0908] border border-white/10 group-hover:border-[#D6B86C]/65 transition-colors flex items-center justify-center p-3">
                     <img
                       src={resolveAssetUrl(product.image)}
                       alt={product.title}
                       loading="lazy"
-                      className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                      className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.04]"
                       referrerPolicy="no-referrer"
                     />
                   </div>
-                  <div className="space-y-0.5 bg-white/70 backdrop-blur-xs px-2.5 py-1.5">
-                    <h3 className="font-serif text-xl font-normal text-[#1C1714] group-hover:text-[#9E7F47] transition-colors truncate">
+                  <div className="space-y-0.5 px-0.5">
+                    <h3 className="font-serif text-lg sm:text-xl font-light text-[#F4EFE6] group-hover:text-[#D6B86C] transition-colors truncate">
                       {product.title}
                     </h3>
-                    <p className="text-[11px] text-[#5E544B]">
+                    <p className="text-[11px] text-[#A89F92]">
                       {product.categoryLabel} · {product.dimensions}
                     </p>
                   </div>
@@ -170,7 +174,7 @@ export const LumenReflectionSection: React.FC<LumenReflectionSectionProps> = ({
             <button
               type="button"
               onClick={onExploreGallery}
-              className="group inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1C1714] hover:text-[#8D6C34] border-b border-[#1C1714]/35 hover:border-[#8D6C34] pb-1 transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#F4EFE6]/82 hover:text-[#D6B86C] border-b border-white/25 hover:border-[#D6B86C] pb-1 transition-colors cursor-pointer"
             >
               <span>Browse Full {products.length}-Work Catalog</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />

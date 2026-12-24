@@ -25,13 +25,13 @@ interface ProductCardProps {
 }
 
 /**
- * Light-mode museum artwork plate: unboxed clean gallery matting with 100% uncropped
- * object-contain framing and crisp espresso/gold plaque caption beneath.
+ * Obsidian dark-museum artwork plate: 100% uncropped object-contain framing
+ * with quiet ivory serif caption and antique gold price directly on pure black.
  */
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   currency,
-  studioWall = 'alabaster',
+  studioWall = 'charcoal',
   thinFrame = '24k-gold',
   frameProfile = 'slim',
   viewMode = 'front',
@@ -59,7 +59,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Unboxed Gallery Wall Aperture */}
       <div
         onClick={() => onOpenDetail(product)}
-        className="relative aspect-[4/5] w-full overflow-hidden cursor-pointer border border-[#E7E0D7] group-hover:border-[#9E7F47]/65 transition-colors duration-300"
+        className="relative aspect-[4/5] w-full overflow-hidden cursor-pointer border border-white/10 group-hover:border-[#D6B86C]/60 transition-colors duration-300"
         style={{ backgroundColor: wallStyle.bgHex }}
       >
         <div
@@ -78,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 padding: `${outerPad}px`,
                 backgroundColor: isFrameless ? 'transparent' : frameStyle.frameHex,
                 border: isFrameless
-                  ? '1px solid rgba(28,23,20,0.12)'
+                  ? '1px solid rgba(255,255,255,0.14)'
                   : `1px solid ${frameStyle.bevelHex}`,
                 transform: isPerspective
                   ? 'rotateY(-15deg) rotateX(4deg) translateX(-3px)'
@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 transformStyle: 'preserve-3d',
                 boxShadow: isPerspective
                   ? `16px 22px 34px -10px ${wallStyle.shadowRgba}, 4px 8px 14px -4px ${wallStyle.shadowRgba}`
-                  : `0 22px 42px -18px ${wallStyle.shadowRgba}, 0 6px 14px -4px ${wallStyle.shadowRgba}`,
+                  : `0 22px 46px -18px ${wallStyle.shadowRgba}, 0 6px 14px -4px ${wallStyle.shadowRgba}`,
               }}
             >
               {isPerspective && (
@@ -96,7 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   style={{
                     right: `-${sideDepthWidth}px`,
                     width: `${sideDepthWidth}px`,
-                    backgroundColor: isFrameless ? '#C2B7A8' : frameStyle.bevelHex,
+                    backgroundColor: isFrameless ? '#423E3A' : frameStyle.bevelHex,
                     transform: 'skewY(-36deg)',
                     transformOrigin: 'left top',
                   }}
@@ -107,10 +107,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 className="overflow-hidden"
                 style={{
                   padding: `${matPad}px`,
-                  backgroundColor: matPad > 0 || !isFrameless ? '#FFFFFF' : 'transparent',
+                  backgroundColor: matPad > 0 ? '#F7F3EC' : 'transparent',
                 }}
               >
-                <div className="overflow-hidden bg-white">
+                <div className="overflow-hidden bg-[#0A0908]">
                   <img
                     src={resolveAssetUrl(product.image)}
                     alt={product.title}
@@ -125,22 +125,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </div>
             </div>
           ) : (
-            <div className="w-full h-full bg-[#FAF8F4] flex flex-col items-center justify-center p-6 text-center gap-2">
-              <Palette className="w-8 h-8 text-[#9E7F47]" />
-              <span className="font-serif text-sm text-[#1C1714] line-clamp-2">{product.title}</span>
+            <div className="w-full h-full bg-[#0A0908] flex flex-col items-center justify-center p-6 text-center gap-2">
+              <Palette className="w-8 h-8 text-[#D6B86C]" />
+              <span className="font-serif text-sm text-[#F4EFE6] line-clamp-2">{product.title}</span>
             </div>
           )}
         </div>
 
-        {/* Quiet Light-Mode Hover Action Strip */}
-        <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-white/95 via-white/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250 flex items-center justify-center gap-2 z-10">
+        {/* Quiet Dark Hover Action Strip */}
+        <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/92 via-black/68 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250 flex items-center justify-center gap-2 z-10">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenDetail(product);
             }}
-            className="px-3 py-2 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[10px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2 bg-[#D6B86C] text-[#14100C] hover:bg-[#E4C982] text-[10px] uppercase tracking-[0.16em] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             aria-label={`Inspect ${product.title}`}
           >
             <Eye className="w-3 h-3" />
@@ -153,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               onOpenVisualizer(product);
             }}
-            className="px-3 py-2 bg-white border border-[#1C1714]/25 text-[#1C1714] hover:border-[#9E7F47] hover:text-[#9E7F47] text-[10px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2 bg-black/80 border border-white/25 text-[#F4EFE6] hover:border-[#D6B86C] hover:text-[#D6B86C] text-[10px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             aria-label={`Preview ${product.title} on wall`}
           >
             <Compass className="w-3 h-3" />
@@ -166,7 +166,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               onQuickAdd(product);
             }}
-            className="px-3 py-2 bg-white border border-[#9E7F47] text-[#9E7F47] hover:bg-[#9E7F47] hover:text-white text-[10px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2 bg-black/80 border border-[#D6B86C]/70 text-[#D6B86C] hover:bg-[#D6B86C] hover:text-[#14100C] text-[10px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             aria-label={`Add ${product.title} to bag`}
           >
             <ShoppingBag className="w-3 h-3" />
@@ -175,21 +175,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Clean Museum Plaque Caption Directly on White Gallery Wall */}
+      {/* Clean Museum Plaque Caption Directly on Pure Black Wall */}
       <div className="pt-4 flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <h3
             onClick={() => onOpenDetail(product)}
-            className="font-serif text-[20px] font-normal text-[#1C1714] leading-snug line-clamp-1 group-hover:text-[#9E7F47] transition-colors cursor-pointer"
+            className="font-serif text-[20px] font-light text-[#F4EFE6] leading-snug line-clamp-1 group-hover:text-[#D6B86C] transition-colors cursor-pointer"
           >
             {product.title}
           </h3>
-          <p className="text-[11px] text-[#6E6359] tracking-wide truncate">
+          <p className="text-[11px] text-[#A89F92] tracking-wide truncate">
             {product.categoryLabel} · {product.dimensions}
           </p>
         </div>
 
-        <span className="font-serif text-[17px] text-[#9E7F47] font-medium tabular-nums shrink-0 pt-0.5">
+        <span className="font-serif text-[17px] text-[#D6B86C] font-normal tabular-nums shrink-0 pt-0.5">
           {priceFormatted}
         </span>
       </div>

@@ -5,28 +5,29 @@
     --font-script: 'Allura', 'Great Vibes', cursive;
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    
-    /* Luminous White & Ivory Luxury Gallery Palette */
+
+    /* Exact Dark Museum Obsidian & Antique Gold Palette */
     --color-main-peach: #C97D63;
-    --color-soft-beige: #1C1714;
-    --color-dark-brown: #1C1714;
-    --color-gallery-surface: #FAF8F4;
-    --color-gallery-elevated: #F3EEE6;
-    --color-warm-taupe: #6E6359;
+    --color-soft-beige: #F4EFE6;
+    --color-dark-brown: #000000;
+    --color-gallery-surface: #0A0908;
+    --color-gallery-elevated: #12100E;
+    --color-warm-taupe: #A89F92;
     --color-light-peach: #DF9B84;
-    --color-canvas-offwhite: #FFFFFF;
-    --color-gold-line: #9E7F47;
-    --color-body-text: #2B231E;
+    --color-canvas-offwhite: #F4EFE6;
+    --color-gold-line: #D6B86C;
+    --color-body-text: #EAE4D9;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: #FFFFFF;
+    background-color: #000000;
+    color-scheme: dark;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #FFFFFF;
+    background-color: #000000;
     color: var(--color-body-text);
     overflow-x: hidden;
   }
@@ -49,24 +50,52 @@
 }
 
 .lumen-stroke-text {
-  -webkit-text-stroke: 1px rgba(28, 23, 20, 0.24);
+  -webkit-text-stroke: 1px rgba(244, 239, 230, 0.22);
   color: transparent;
 }
 
-/* Ultra-subtle light-gallery scrollbar */
+/* Signature left-to-right warm antique gold sweep fill (from reference video) */
+.lumen-gold-wipe {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lumen-gold-wipe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: #D6B86C;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.lumen-gold-wipe:hover::before,
+.lumen-gold-wipe:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.lumen-gold-wipe > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ultra-subtle dark museum scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF8F4;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8CFC3;
+  background: #2C2722;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9E7F47;
+  background: #D6B86C;
 }
 
 /* Hide scrollbars cleanly on horizontal gallery rails */
@@ -153,7 +182,7 @@
 }
 
 .film-grain-overlay {
-  background-image: radial-gradient(rgba(255, 248, 238, 0.045) 1px, transparent 0);
+  background-image: radial-gradient(rgba(255, 248, 238, 0.04) 1px, transparent 0);
   background-size: 3px 3px;
 }
 
@@ -210,5 +239,7 @@
   .animate-marquee-reverse {
     animation: none !important;
   }
+  .lumen-gold-wipe::before {
+    transition: none;
+  }
 }
-

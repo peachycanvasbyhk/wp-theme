@@ -79,16 +79,16 @@ export const SocialStudioReels: React.FC = () => {
   return (
     <section
       id="instagram"
-      className="py-24 lg:py-32 bg-white text-[#1C1714] border-b border-[#E7E0D7]"
+      className="py-24 lg:py-32 bg-black text-[#F4EFE6] border-b border-white/10"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D7]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/12">
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+            <p className="text-[10.5px] uppercase tracking-[0.28em] text-[#D6B86C]">
               Studio Journal · @peachycanvasbyhk
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#1C1714] leading-tight">
-              From the <span className="italic text-[#9E7F47]">Atelier</span>
+            <h2 className="font-serif text-4xl sm:text-5xl font-light text-[#F4EFE6] leading-tight">
+              From the <span className="italic text-[#D6B86C]">Atelier</span>
             </h2>
           </div>
 
@@ -96,9 +96,9 @@ export const SocialStudioReels: React.FC = () => {
             href="https://www.instagram.com/peachycanvasbyhk/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#1C1714] hover:text-[#9E7F47] border-b border-[#1C1714]/30 hover:border-[#9E7F47] pb-1 inline-flex items-center gap-2 transition-colors self-start md:self-auto"
+            className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#F4EFE6]/82 hover:text-[#D6B86C] border-b border-white/25 hover:border-[#D6B86C] pb-1 inline-flex items-center gap-2 transition-colors self-start md:self-auto"
           >
-            <Instagram className="w-3.5 h-3.5 text-[#9E7F47]" />
+            <Instagram className="w-3.5 h-3.5 text-[#D6B86C]" />
             <span>Follow @peachycanvasbyhk</span>
           </a>
         </div>
@@ -109,8 +109,8 @@ export const SocialStudioReels: React.FC = () => {
               key={post.id}
               type="button"
               onClick={() => setActivePost(post)}
-              className={`group relative aspect-square overflow-hidden border border-[#E7E0D7] hover:border-[#9E7F47]/65 cursor-pointer text-left focus-visible:outline-none transition-colors ${
-                post.isArtwork ? 'bg-[#FAF8F4] p-4 sm:p-6 flex items-center justify-center' : 'bg-[#FAF8F4]'
+              className={`group relative aspect-square overflow-hidden border border-white/10 hover:border-[#D6B86C]/65 cursor-pointer text-left focus-visible:outline-none transition-colors ${
+                post.isArtwork ? 'bg-[#0A0908] p-4 sm:p-6 flex items-center justify-center' : 'bg-[#0A0908]'
               }`}
             >
               <img
@@ -120,26 +120,26 @@ export const SocialStudioReels: React.FC = () => {
                 className={`transition-transform duration-700 group-hover:scale-105 ${
                   post.isArtwork
                     ? 'max-w-full max-h-full w-auto h-auto object-contain'
-                    : 'w-full h-full object-cover object-center'
+                    : 'w-full h-full object-cover object-center opacity-90'
                 }`}
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-[#1C1714]/78 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-5 text-[#FAF8F4]">
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#DFC48F]">
+              <div className="absolute inset-0 bg-black/78 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-5 text-[#F4EFE6]">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#D6B86C]">
                   <span>{post.tag}</span>
                   <Instagram className="w-3.5 h-3.5 text-white/80" />
                 </div>
                 <div className="space-y-3">
-                  <p className="text-xs text-[#F5EFE6] font-light line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-[#EAE4D9] font-light line-clamp-3 leading-relaxed">
                     {post.caption}
                   </p>
                   <div className="flex items-center gap-4 text-[11px] tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <Heart className="w-3.5 h-3.5 text-[#DFC48F]" />
+                      <Heart className="w-3.5 h-3.5 text-[#D6B86C]" />
                       {post.likes}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <MessageCircle className="w-3.5 h-3.5 text-[#C8BEB2]" />
+                      <MessageCircle className="w-3.5 h-3.5 text-[#A89F92]" />
                       {post.comments}
                     </span>
                   </div>
@@ -152,24 +152,24 @@ export const SocialStudioReels: React.FC = () => {
 
       {activePost && (
         <div
-          className="fixed inset-0 z-50 bg-[#1C1714]/72 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/84 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setActivePost(null)}
         >
           <div
-            className="bg-white border border-[#E7E0D7] max-w-3xl w-full grid grid-cols-1 sm:grid-cols-12 overflow-hidden shadow-2xl relative"
+            className="bg-[#0A0908] border border-white/15 max-w-3xl w-full grid grid-cols-1 sm:grid-cols-12 overflow-hidden shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActivePost(null)}
               aria-label="Close post preview"
-              className="absolute top-3 right-3 z-10 w-8 h-8 bg-white border border-[#E7E0D7] text-[#1C1714] flex items-center justify-center cursor-pointer hover:border-[#9E7F47] hover:text-[#9E7F47]"
+              className="absolute top-3 right-3 z-10 w-8 h-8 bg-black/90 border border-white/20 text-[#F4EFE6] flex items-center justify-center cursor-pointer hover:border-[#D6B86C] hover:text-[#D6B86C]"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div
-              className={`sm:col-span-7 aspect-square bg-[#FAF8F4] flex items-center justify-center ${
+              className={`sm:col-span-7 aspect-square bg-black flex items-center justify-center ${
                 activePost.isArtwork ? 'p-6' : ''
               }`}
             >
@@ -187,19 +187,19 @@ export const SocialStudioReels: React.FC = () => {
 
             <div className="sm:col-span-5 p-6 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <div className="text-[10px] uppercase tracking-[0.22em] text-[#9E7F47] font-medium">
+                <div className="text-[10px] uppercase tracking-[0.22em] text-[#D6B86C]">
                   @peachycanvasbyhk · {activePost.tag}
                 </div>
-                <p className="text-sm text-[#332B25] leading-relaxed">
+                <p className="text-sm text-[#EAE4D9] font-light leading-relaxed">
                   {activePost.caption}
                 </p>
-                <div className="flex items-center gap-4 text-xs text-[#6E6359] tabular-nums pt-3 border-t border-[#E7E0D7]">
+                <div className="flex items-center gap-4 text-xs text-[#A89F92] tabular-nums pt-3 border-t border-white/12">
                   <span className="inline-flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5 text-[#9E7F47]" />
+                    <Heart className="w-3.5 h-3.5 text-[#D6B86C]" />
                     {activePost.likes}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="w-3.5 h-3.5 text-[#6E6359]" />
+                    <MessageCircle className="w-3.5 h-3.5 text-[#A89F92]" />
                     {activePost.comments}
                   </span>
                 </div>
@@ -209,7 +209,7 @@ export const SocialStudioReels: React.FC = () => {
                 href={activePost.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.18em] font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-3 bg-[#D6B86C] text-[#14100C] hover:bg-[#E4C982] text-[10.5px] uppercase tracking-[0.18em] font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Open on Instagram</span>
                 <ExternalLink className="w-3.5 h-3.5" />

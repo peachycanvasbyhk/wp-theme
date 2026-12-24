@@ -78,7 +78,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<ArtCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
-  const [studioWall, setStudioWall] = useState<StudioWallThemeId>('alabaster');
+  const [studioWall, setStudioWall] = useState<StudioWallThemeId>('charcoal');
   const [thinFrame, setThinFrame] = useState<ThinFrameThemeId>('24k-gold');
   const [frameProfile, setFrameProfile] = useState<FrameProfileSizeId>('slim');
   const [cardViewMode, setCardViewMode] = useState<CardViewModeId>('front');
@@ -95,7 +95,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showPreloader, setShowPreloader] = useState<boolean>(() => {
     try {
-      return !sessionStorage.getItem('pc_seen_intro_v21');
+      return !sessionStorage.getItem('pc_seen_intro_v23');
     } catch {
       return true;
     }
@@ -104,7 +104,7 @@ export default function App() {
   const handleClosePreloader = () => {
     setShowPreloader(false);
     try {
-      sessionStorage.setItem('pc_seen_intro_v21', '1');
+      sessionStorage.setItem('pc_seen_intro_v23', '1');
     } catch {
       // ignore
     }
@@ -230,12 +230,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#2B231E] selection:bg-[#9E7F47] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-black text-[#EAE4D9] selection:bg-[#D6B86C] selection:text-[#14100C]">
       {showPreloader && <LumenPreloader onComplete={handleClosePreloader} />}
 
       {toastMessage && (
-        <div className="fixed top-24 right-4 z-50 bg-white text-[#1C1714] text-xs px-4 py-3 shadow-xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-300 border border-[#9E7F47]/55">
-          <Check className="w-4 h-4 text-[#9E7F47] shrink-0" />
+        <div className="fixed top-24 right-4 z-50 bg-[#0A0908] text-[#F4EFE6] text-xs px-4 py-3 shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-300 border border-[#D6B86C]/60">
+          <Check className="w-4 h-4 text-[#D6B86C] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -304,21 +304,21 @@ export default function App() {
         }}
       />
 
-      {/* Luminous White Lumen Artspace "Artworks" Gallery Wall */}
-      <section id="collection" className="py-24 sm:py-32 bg-white w-full border-b border-[#E7E0D7]">
+      {/* Pure Obsidian Dark Museum "Artworks" Gallery Wall */}
+      <section id="collection" className="py-24 sm:py-32 bg-black w-full border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           {/* Monumental Header + Unboxed Underline Category Tabs */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D7]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/12">
             <div className="space-y-2">
-              <p className="text-[11px] uppercase tracking-[0.28em] text-[#9E7F47] font-medium">
+              <p className="text-[10.5px] uppercase tracking-[0.28em] text-[#D6B86C]">
                 Permanent Collection · {products.length} Original Works
               </p>
-              <h2 className="font-serif text-4xl sm:text-5xl lg:text-[64px] font-light text-[#1C1714] leading-[1.0]">
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-[64px] font-light text-[#F4EFE6] leading-[1.0]">
                 Artworks
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-[12px] tracking-[0.14em] uppercase">
+            <div className="flex flex-wrap items-center gap-6 text-[11.5px] tracking-[0.16em] uppercase">
               {[
                 { id: 'all', label: `All (${categoryCounts.all})` },
                 { id: 'calligraphy', label: `Calligraphy (${categoryCounts.calligraphy})` },
@@ -334,8 +334,8 @@ export default function App() {
                   }}
                   className={`pb-1.5 border-b transition-colors cursor-pointer whitespace-nowrap ${
                     activeCategory === tab.id
-                      ? 'text-[#1C1714] font-medium border-[#9E7F47]'
-                      : 'text-[#6E6359] border-transparent hover:text-[#1C1714]'
+                      ? 'text-[#F4EFE6] font-medium border-[#D6B86C]'
+                      : 'text-[#A89F92] border-transparent hover:text-[#F4EFE6]'
                   }`}
                 >
                   {tab.label}
@@ -345,9 +345,9 @@ export default function App() {
           </div>
 
           {/* Quiet Minimal Single-Line Utility Strip */}
-          <div className="py-5 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E0D7]/75">
+          <div className="py-5 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10">
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-[#8E8276] absolute left-0 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#A89F92] absolute left-0 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -356,16 +356,16 @@ export default function App() {
                   setVisibleCount(12);
                 }}
                 placeholder="Search title or medium..."
-                className="w-full pl-6 pr-2 py-1.5 bg-transparent text-xs text-[#1C1714] placeholder:text-[#8E8276] focus:outline-none"
+                className="w-full pl-6 pr-2 py-1.5 bg-transparent text-xs text-[#F4EFE6] placeholder:text-[#A89F92]/75 focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-[11px] uppercase tracking-[0.16em]">
-              <div className="flex items-center gap-2 text-[#6E6359]">
+            <div className="flex flex-wrap items-center gap-5 text-[10.5px] uppercase tracking-[0.16em]">
+              <div className="flex items-center gap-2 text-[#A89F92]">
                 <button
                   type="button"
                   onClick={() => setCurrency('PKR')}
-                  className={`cursor-pointer ${currency === 'PKR' ? 'text-[#9E7F47] font-medium' : 'hover:text-[#1C1714]'}`}
+                  className={`cursor-pointer ${currency === 'PKR' ? 'text-[#D6B86C] font-medium' : 'hover:text-[#F4EFE6]'}`}
                 >
                   PKR
                 </button>
@@ -373,7 +373,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCurrency('USD')}
-                  className={`cursor-pointer ${currency === 'USD' ? 'text-[#9E7F47] font-medium' : 'hover:text-[#1C1714]'}`}
+                  className={`cursor-pointer ${currency === 'USD' ? 'text-[#D6B86C] font-medium' : 'hover:text-[#F4EFE6]'}`}
                 >
                   USD
                 </button>
@@ -383,7 +383,7 @@ export default function App() {
                 type="button"
                 onClick={() => setShowFramingTools((prev) => !prev)}
                 className={`inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                  showFramingTools ? 'text-[#9E7F47] font-medium' : 'text-[#1C1714] hover:text-[#9E7F47]'
+                  showFramingTools ? 'text-[#D6B86C] font-medium' : 'text-[#F4EFE6]/85 hover:text-[#D6B86C]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsArtAdvisorOpen(true)}
-                className="text-[#6E6359] hover:text-[#1C1714] transition-colors cursor-pointer"
+                className="text-[#A89F92] hover:text-[#F4EFE6] transition-colors cursor-pointer"
               >
                 Room Quiz
               </button>
@@ -402,9 +402,9 @@ export default function App() {
 
           {/* Expandable Live Frame & Wall Customizer */}
           {showFramingTools && (
-            <div className="mb-12 bg-[#FAF8F4] border border-[#E7E0D7] px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="mb-12 bg-[#0A0908] border border-white/12 px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.16em] text-[#6E6359] mr-1">Frame:</span>
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#A89F92] mr-1">Frame:</span>
                 {THIN_FRAME_THEMES.map((f) => (
                   <button
                     key={f.id}
@@ -414,15 +414,15 @@ export default function App() {
                     aria-label={f.label}
                     className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
                       thinFrame === f.id
-                        ? 'ring-2 ring-[#9E7F47] ring-offset-2 ring-offset-[#FAF8F4] scale-110 border-[#1C1714]'
-                        : 'border-[#1C1714]/25 hover:scale-110'
+                        ? 'ring-2 ring-[#D6B86C] ring-offset-2 ring-offset-[#0A0908] scale-110 border-white'
+                        : 'border-white/25 hover:scale-110'
                     }`}
                     style={{ backgroundColor: f.swatchHex }}
                   />
                 ))}
               </div>
 
-              <div className="flex items-center gap-1 border border-[#E7E0D7] bg-white p-0.5">
+              <div className="flex items-center gap-1 border border-white/12 bg-black p-0.5">
                 {FRAME_PROFILE_SIZES.map((prof) => (
                   <button
                     key={prof.id}
@@ -430,8 +430,8 @@ export default function App() {
                     onClick={() => setFrameProfile(prof.id)}
                     className={`px-2 py-1 text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
                       frameProfile === prof.id
-                        ? 'bg-[#1C1714] text-white'
-                        : 'text-[#6E6359] hover:text-[#1C1714]'
+                        ? 'bg-[#D6B86C] text-[#14100C] font-medium'
+                        : 'text-[#A89F92] hover:text-[#F4EFE6]'
                     }`}
                   >
                     {prof.widthMetric}
@@ -440,7 +440,7 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.16em] text-[#6E6359] mr-1">Wall:</span>
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[#A89F92] mr-1">Wall:</span>
                 {STUDIO_WALL_THEMES.map((theme) => (
                   <button
                     key={theme.id}
@@ -450,15 +450,15 @@ export default function App() {
                     aria-label={theme.label}
                     className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
                       studioWall === theme.id
-                        ? 'ring-2 ring-[#9E7F47] ring-offset-2 ring-offset-[#FAF8F4] scale-110 border-[#1C1714]'
-                        : 'border-[#1C1714]/25 hover:scale-110'
+                        ? 'ring-2 ring-[#D6B86C] ring-offset-2 ring-offset-[#0A0908] scale-110 border-white'
+                        : 'border-white/25 hover:scale-110'
                     }`}
                     style={{ backgroundColor: theme.swatchHex }}
                   />
                 ))}
               </div>
 
-              <div className="flex items-center gap-0.5 border border-[#E7E0D7] bg-white p-0.5">
+              <div className="flex items-center gap-0.5 border border-white/12 bg-black p-0.5">
                 {[
                   { id: 'front', label: 'Front', Icon: Eye },
                   { id: 'perspective', label: '3D', Icon: Box },
@@ -470,8 +470,8 @@ export default function App() {
                     onClick={() => setCardViewMode(id as CardViewModeId)}
                     className={`flex items-center gap-1 px-2 py-1 text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
                       cardViewMode === id
-                        ? 'bg-[#1C1714] text-white'
-                        : 'text-[#6E6359] hover:text-[#1C1714]'
+                        ? 'bg-[#D6B86C] text-[#14100C] font-medium'
+                        : 'text-[#A89F92] hover:text-[#F4EFE6]'
                     }`}
                   >
                     <Icon className="w-3 h-3" />
@@ -482,10 +482,10 @@ export default function App() {
             </div>
           )}
 
-          {/* Unboxed Light-Mode Museum Artwork Grid */}
+          {/* Unboxed Dark Museum Artwork Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="py-20 text-center space-y-4 border border-[#E7E0D7] bg-[#FAF8F4] p-8">
-              <p className="font-serif text-2xl font-light text-[#1C1714]">No matching artworks</p>
+            <div className="py-20 text-center space-y-4 border border-white/10 bg-[#0A0908] p-8">
+              <p className="font-serif text-2xl font-light text-[#F4EFE6]">No matching artworks</p>
               <button
                 type="button"
                 onClick={() => {
@@ -493,7 +493,7 @@ export default function App() {
                   setActiveCategory('all');
                   setVisibleCount(12);
                 }}
-                className="px-6 py-2.5 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.18em] cursor-pointer transition-colors"
+                className="px-6 py-2.5 bg-[#D6B86C] text-[#14100C] hover:bg-[#E4C982] text-[10.5px] font-semibold uppercase tracking-[0.18em] cursor-pointer transition-colors"
               >
                 Show All Works
               </button>
@@ -525,14 +525,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 12)}
-                    className="px-8 py-3.5 bg-[#1C1714] text-white hover:bg-[#9E7F47] text-[11px] uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                    className="lumen-gold-wipe px-8 py-3.5 rounded-full border border-[#F4EFE6]/38 hover:border-[#D6B86C] text-[#F4EFE6] hover:text-[#14100C] text-[10.5px] uppercase tracking-[0.2em] transition-colors cursor-pointer"
                   >
-                    Load More ({filteredProducts.length - visibleCount} remaining)
+                    <span>Load More ({filteredProducts.length - visibleCount} remaining)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setVisibleCount(filteredProducts.length)}
-                    className="text-[11px] uppercase tracking-[0.2em] text-[#6E6359] hover:text-[#1C1714] border-b border-[#1C1714]/25 pb-1 transition-colors cursor-pointer"
+                    className="text-[10.5px] uppercase tracking-[0.2em] text-[#A89F92] hover:text-[#D6B86C] border-b border-white/20 hover:border-[#D6B86C] pb-1 transition-colors cursor-pointer"
                   >
                     View All {filteredProducts.length}
                   </button>
